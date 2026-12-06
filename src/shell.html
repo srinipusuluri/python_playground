@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Playground</title>
+<meta name="description" content="Learn Python by running real code in your browser. Step-through visualizer, drawing, charts and self-checking challenges.">
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
+<aside id="side" aria-label="Lessons">
+  <a class="brand" href="#/home"><span class="logo">Py</span><span><b>Python Playground</b><small>Learn by running code</small></span></a>
+  <div class="sidetools">
+    <input id="search" type="search" placeholder="Search lessons..." aria-label="Search lessons">
+    <div class="progress"><span id="progText">0 completed</span><div class="bar"><i id="progBar"></i></div></div>
+    <div id="pyStatus" class="py-chip idle" role="status"><i></i><span>Python: starts when you run code</span></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+<div id="scrim"></div>
+<main>
+  <div id="top">
+    <button id="menuBtn" aria-label="Open lesson menu">&#9776; Lessons</button>
+    <button id="themeBtn" aria-label="Toggle light or dark theme">Light theme</button>
+  </div>
+  <div id="view" tabindex="-1"></div>
+</main>
+<noscript><p style="padding:40px">This app needs JavaScript turned on.</p></noscript>
+<script>
+/*JS*/
+</script>
+</body>
+</html>

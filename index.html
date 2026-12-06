@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Playground</title>
+<meta name="description" content="Learn Python by running real code in your browser. Step-through visualizer, drawing, charts and self-checking challenges.">
+<style>
+:root{
+  --bg:#070a18; --bg2:#0d1230; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.075);
+  --border:rgba(255,255,255,.11); --text:#eef1ff; --muted:#a7b0d6; --grid:rgba(180,190,255,.11); --axis:rgba(200,208,255,.42);
+  --canvas:#0a0f26; --accent:#8b6cff; --accent2:#33d6ff; --accent3:#ff5fa2; --good:#5ee6a0; --bad:#ff7b86; --warn:#ffd166;
+  --c0:#4cc9f0; --c1:#ff6b9d; --c2:#ffd166; --c3:#6ee7a0; --c4:#b794ff; --c5:#ff9f5a; --c6:#9be15d; --c7:#f783ff;
+  --shadow:0 20px 50px -20px rgba(0,0,0,.7); --side:rgba(10,14,36,.86);
+  color-scheme:dark;
+}
+html[data-theme=light]{
+  --bg:#f3f5ff; --bg2:#e8ecff; --card:rgba(255,255,255,.78); --card2:#ffffff;
+  --border:rgba(40,50,110,.15); --text:#141a3a; --muted:#48527d; --grid:rgba(40,50,120,.10); --axis:rgba(30,40,100,.45);
+  --canvas:#ffffff; --accent:#5b3fe0; --accent2:#006f94; --accent3:#c2185b; --good:#137a45; --bad:#c22a3a; --warn:#8a5a00;
+  --c0:#0077b6; --c1:#d6336c; --c2:#a66a00; --c3:#1f8a4c; --c4:#6f42c1; --c5:#cf4a0a; --c6:#4b7d0c; --c7:#a51cb5;
+  --shadow:0 18px 40px -24px rgba(50,60,140,.35); --side:rgba(255,255,255,.9);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;font-size:16px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(40% 35% at 15% 20%,rgba(124,92,255,.28),transparent 70%),radial-gradient(35% 30% at 85% 15%,rgba(51,214,255,.18),transparent 70%),radial-gradient(40% 35% at 75% 90%,rgba(255,95,162,.18),transparent 70%);
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-3%,0) rotate(4deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#fff;padding:8px 14px;z-index:100}
+.skip:focus{left:8px;top:8px}
+
+/* sidebar */
+#side{position:fixed;inset:0 auto 0 0;width:286px;background:var(--side);border-right:1px solid var(--border);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:30;transition:transform .25s}
+.brand{display:flex;align-items:center;gap:11px;padding:18px 18px 10px;color:var(--text)}
+.brand:hover{text-decoration:none}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#8b6cff,#33d6ff 55%,#ff5fa2);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;box-shadow:0 8px 22px -6px #8b6cff}
+.brand b{font-size:18px;display:block;line-height:1.15}
+.brand small{color:var(--muted);font-size:12px}
+.sidetools{padding:6px 16px 10px}
+#search{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card2);color:var(--text);font:inherit;font-size:14px}
+.progress{margin-top:10px;font-size:12px;color:var(--muted)}
+.bar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:4px;border:1px solid var(--border)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#33d6ff,#8b6cff,#ff5fa2);width:0;transition:width .5s}
+#nav{overflow-y:auto;flex:1;padding:0 10px 20px}
+#nav h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:15px 10px 5px;display:flex;align-items:center;gap:8px}
+#nav h4 i{width:8px;height:8px;border-radius:3px;display:inline-block}
+#nav a{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:10px;color:var(--text);font-size:14px;line-height:1.35}
+#nav a:hover{background:var(--card2);text-decoration:none}
+#nav a.on{background:linear-gradient(90deg,rgba(139,108,255,.35),rgba(51,214,255,.12));box-shadow:inset 3px 0 0 var(--accent2)}
+#nav a .tick{margin-left:auto;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border);flex:none;font-size:10px;display:grid;place-items:center}
+#nav a.done .tick{background:var(--good);border-color:var(--good);color:#04200f}
+#nav a.done .tick::after{content:"\2713";font-weight:900}
+#nav a.seen:not(.done) .tick{border-color:var(--accent2);background:radial-gradient(circle,var(--accent2) 35%,transparent 40%)}
+
+/* top bar */
+#top{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px 20px;backdrop-filter:blur(14px);background:linear-gradient(var(--bg),transparent)}
+#menuBtn{display:none;margin-right:auto}
+main{margin-left:286px;min-height:100vh}
+#view{padding:0 clamp(14px,3vw,40px) 60px;max-width:1320px;margin:0 auto}
+#view>*{animation:rise .45s both}
+#view>*:nth-child(2){animation-delay:.05s}#view>*:nth-child(3){animation-delay:.1s}#view>*:nth-child(4){animation-delay:.15s}
+
+button,.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--border);background:var(--card2);color:var(--text);padding:8px 14px;border-radius:11px;cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s;line-height:1.3}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 8px 18px -10px var(--accent);text-decoration:none}
+button:active{transform:none}
+button.primary,.btn.primary{background:linear-gradient(135deg,#7c5cff,#4a7dff);border-color:transparent;color:#fff}
+button.on{background:linear-gradient(135deg,#7c5cff,#c04fd0);color:#fff;border-color:transparent}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+
+h1{font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.025em;font-weight:850}
+h2{font-size:22px;letter-spacing:-.01em;margin-bottom:10px;line-height:1.25}
+h3{font-size:16px;margin-bottom:8px;line-height:1.3}
+.grad{background:linear-gradient(100deg,var(--accent2),var(--accent) 50%,var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(12px);min-width:0}
+.hero{padding:12px 0 18px}
+.chip{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:99px;border:1px solid var(--border);background:var(--card2);margin-bottom:12px}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.lede{color:var(--muted);font-size:18px;max-width:780px;margin-top:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:18px}
+.analogy{border-left:4px solid var(--accent3)}
+ol.steps{list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 10px 40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:9px;background:linear-gradient(135deg,#7c5cff,#2fb8e6);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;background:var(--canvas);border:1px dashed var(--border);border-radius:13px;padding:14px;margin-bottom:10px;overflow-x:auto;white-space:pre-wrap}
+ul.list{padding-left:19px}
+ul.list li{margin-bottom:4px}
+p+p{margin-top:8px}
+
+/* demo */
+.demo{margin-bottom:18px;padding:18px}
+.demo>header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.demo>header p{color:var(--muted);font-size:14px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:16px;align-items:start}
+.dgrid.wide{grid-template-columns:minmax(0,1fr)}
+.stage{display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel{display:flex;flex-direction:column;gap:11px;min-width:0}
+.dgrid.wide .panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:end;order:-1}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;align-items:start}
+figure{min-width:0}
+figcaption{font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+canvas{display:block;width:100%;border-radius:14px;background:var(--canvas);border:1px solid var(--border);touch-action:manipulation}
+canvas.click{cursor:crosshair}
+canvas.drag{cursor:crosshair;touch-action:none}
+.ctl{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ctl label.check{justify-content:flex-start;font-weight:500}
+.ctl output{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--accent2)}
+input[type=range]{width:100%;accent-color:var(--accent);height:26px}
+select,input[type=text],textarea{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg2);color:var(--text);width:100%}
+label.check{display:flex;gap:9px;align-items:center;font-size:14px;cursor:pointer}
+label.check input{width:17px;height:17px;accent-color:var(--accent)}
+.btns{display:flex;gap:7px;flex-wrap:wrap}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.metric{background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:9px 11px}
+.metric span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.metric b{font-size:20px;font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-word;line-height:1.3;display:block}
+.metric small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
+.note{font-size:14px;background:var(--card2);border:1px solid var(--border);border-radius:13px;padding:11px 13px;overflow-x:auto}
+.hint{font-size:12.5px;color:var(--muted)}
+.note:empty{display:none}
+.metric[data-k=eq]{grid-column:1/-1}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid var(--border);padding:5px 8px;text-align:center}
+th{background:var(--card2);font-weight:700}
+.scroll{overflow-x:auto;max-width:100%}
+.try{border:1px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,linear-gradient(100deg,#33d6ff,#8b6cff,#ff5fa2) border-box}
+.pros h3{color:var(--good)}.cons h3{color:var(--bad)}.when h3{color:var(--accent2)}
+.quiz .q{margin-bottom:18px}
+.quiz .q>p{font-weight:700;margin-bottom:8px}
+.opts{display:flex;flex-direction:column;gap:7px;align-items:stretch}
+.opts button{text-align:left;font-weight:500}
+.opts button.right{background:rgba(60,220,130,.24);border-color:var(--good)}
+.opts button.wrong{background:rgba(255,90,110,.22);border-color:var(--bad)}
+.fb{margin-top:8px;font-size:14px;min-height:1px}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* home, map, chooser, glossary */
+.big{padding:30px 0 8px}
+.big h1{font-size:clamp(34px,6vw,68px)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:13px;margin:12px 0 28px}
+a.tile{display:block;color:var(--text);padding:16px;border-radius:17px;background:var(--card);border:1px solid var(--border);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+a.tile:hover{transform:translateY(-4px);box-shadow:0 18px 30px -18px var(--tc,var(--accent));text-decoration:none}
+a.tile::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--tc)}
+a.tile b{display:block;margin-bottom:3px}
+a.tile small{color:var(--muted);display:block;line-height:1.4}
+a.tile.done::after{content:"\2713";position:absolute;top:9px;right:12px;color:var(--good);font-weight:900}
+.mapwrap{overflow-x:auto}
+.mapwrap svg{display:block;width:100%;min-width:720px;height:auto}
+.mapwrap svg a{cursor:pointer}
+.mapwrap svg a:hover rect,.mapwrap svg a:focus rect{stroke-width:3}
+.mapwrap svg text{fill:var(--text);font-size:12px}
+.gl dt{font-weight:800;color:var(--accent2);margin-top:2px}
+.gl>div{break-inside:avoid;padding:11px 13px;background:var(--card);border:1px solid var(--border);border-radius:13px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.gl dd{font-size:14px}
+.choice{display:flex;flex-direction:column;gap:9px;max-width:700px}
+.choice button{text-align:left;padding:13px 16px;font-size:15px}
+.cell-grid{display:grid;gap:2px;user-select:none;touch-action:none;max-width:340px}
+.cell-grid button{aspect-ratio:1;padding:0;border-radius:4px;font-size:10px;min-width:0;overflow:hidden;font-family:ui-monospace,Menlo,monospace}
+.cell-grid button:hover{transform:none}
+.token{display:inline-block;padding:6px 11px;border-radius:10px;border:1px solid var(--border);margin:3px;cursor:pointer;background:var(--card2);color:var(--text)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+#scrim{display:none}
+@media (max-width:1080px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){
+  #side{transform:translateX(-102%);width:min(300px,86vw)}
+  body.menu #side{transform:none}
+  body.menu #scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:25}
+  main{margin-left:0}
+  #menuBtn{display:inline-block}
+  .card,.demo{padding:14px}
+}
+@media (min-width:1800px){body{font-size:19px}#view{max-width:1560px}.dgrid{grid-template-columns:minmax(0,1fr) 380px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* ===== Python Playground additions ===== */
+.logo{background:linear-gradient(135deg,#3776ab,#4a9fd8 50%,#ffd43b)}
+.py-chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;border:1px solid var(--border);background:var(--card2);color:var(--muted)}
+.py-chip i{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.py-chip.loading i{background:var(--warn);animation:pulse 1s infinite}
+.py-chip.ready i{background:var(--good)}
+.py-chip.running i{background:var(--accent2);animation:pulse .6s infinite}
+.py-chip.bad i{background:var(--bad)}
+@keyframes pulse{50%{opacity:.25}}
+.cell{margin-bottom:18px;padding:0;overflow:hidden}
+.cell>header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}
+.cell>header h3{margin:0;font-size:15px}
+.cell>header p{color:var(--muted);font-size:13px;flex-basis:100%;margin:0}
+.cell .btns{margin-left:auto}
+.cell button.run{background:linear-gradient(135deg,#1fa971,#2fb8e6);color:#fff;border-color:transparent}
+.cell button.stop{background:linear-gradient(135deg,#e5484d,#c04fd0);color:#fff;border-color:transparent}
+.cell button.small{padding:6px 10px;font-size:13px}
+.ed{display:flex;background:var(--canvas);font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4;border-bottom:1px solid var(--border)}
+.gut{padding:12px 8px 12px 12px;text-align:right;color:var(--muted);user-select:none;white-space:pre;opacity:.75;min-width:38px}
+.gut i{display:block;font-style:normal}
+.gut i.err{color:#fff;background:var(--bad);border-radius:4px;opacity:1}
+.ta{position:relative;flex:1;overflow-x:auto;min-width:0}
+.ta pre.hl,.ta textarea{margin:0;padding:12px 14px 12px 6px;font:inherit;line-height:inherit;white-space:pre;tab-size:4;border:0;display:block;letter-spacing:0;word-spacing:0}
+.ta pre.hl{position:absolute;inset:0 auto auto 0;pointer-events:none;color:var(--text);min-width:100%;overflow:visible}
+.ta textarea{position:relative;background:transparent;color:transparent;caret-color:var(--text);resize:none;overflow:hidden;outline:none;min-width:100%;border-radius:0;width:100%}
+.ta textarea::selection{background:rgba(124,92,255,.38);color:transparent}
+.ta textarea:focus-visible{outline:none}
+.ed:focus-within{box-shadow:inset 0 0 0 2px var(--accent2)}
+.ta textarea[readonly]{cursor:default}
+.hl .k{color:var(--c4);font-weight:600}.hl .s{color:var(--c3)}.hl .c{color:var(--muted);font-style:italic}.hl .n{color:var(--c5)}.hl .f{color:var(--c0)}.hl .b{color:var(--c2)}
+.stdin{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.stdin textarea{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:0;height:2.9em;resize:vertical;padding:5px 8px}
+.hintline{font-size:12px;color:var(--muted);padding:6px 16px 0}
+.outwrap{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.outwrap:empty{display:none}
+.outlab{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:3px}
+pre.out{margin:0;padding:10px 12px;background:var(--canvas);border:1px solid var(--border);border-radius:12px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;min-height:1.6em}
+.errbox{border:1px solid var(--bad);background:rgba(255,90,110,.1);border-radius:12px;padding:10px 13px;font-size:14px}
+.errbox b.t{color:var(--bad);font-family:ui-monospace,Menlo,Consolas,monospace}
+.errbox pre{margin:6px 0 0;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+.errbox .tip{margin-top:7px;color:var(--text)}
+.okbox{border:1px solid var(--good);background:rgba(60,220,130,.13);border-radius:12px;padding:10px 13px;font-size:14px;font-weight:600}
+.badbox{border:1px solid var(--warn);background:rgba(255,209,102,.12);border-radius:12px;padding:10px 13px;font-size:14px}
+details.vars summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
+details.vars table{margin-top:6px;text-align:left}
+details.vars td,details.vars th{text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.drawbox{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.drawbox canvas{width:100%;max-width:520px;aspect-ratio:1/1;border:1px solid var(--border);background:#fff}
+.chartbox canvas{width:100%;max-width:640px;aspect-ratio:16/10;background:var(--canvas)}
+.stepper{border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card2)}
+.stepper .sgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.stepper .scode{background:var(--canvas);font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;padding:8px 0;overflow-x:auto;white-space:pre}
+.stepper .scode div{display:flex;padding:0 12px 0 0}
+.stepper .scode b{display:inline-block;width:34px;text-align:right;padding-right:10px;color:var(--muted);font-weight:400;flex:none}
+.stepper .scode div.cur{background:rgba(255,209,102,.22);box-shadow:inset 3px 0 0 var(--warn)}
+.stepper .sstate{padding:10px 12px;border-left:1px solid var(--border);display:flex;flex-direction:column;gap:9px;min-width:0}
+.frame{border:1px solid var(--border);border-radius:10px;background:var(--bg2);overflow:hidden}
+.frame h5{font-size:12px;padding:4px 9px;background:var(--card2);border-bottom:1px solid var(--border);letter-spacing:.04em}
+.frame table{font-size:12.5px}
+.frame td,.frame th{font-family:ui-monospace,Menlo,Consolas,monospace;text-align:left}
+.frame .none{padding:6px 9px;font-size:12px;color:var(--muted)}
+.sctl{display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:9px 12px;border-top:1px solid var(--border)}
+.sctl input[type=range]{flex:1;min-width:120px}
+.retchip{display:inline-block;background:var(--good);color:#04200f;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
+.challenge{border:1px solid transparent;background:linear-gradient(var(--bg2),var(--bg2)) padding-box,linear-gradient(100deg,#ffd43b,#ff9f5a,#ff5fa2) border-box;border-radius:20px;margin-bottom:18px;overflow:hidden}
+.challenge>.chead{padding:16px 18px 6px}
+.challenge>.chead h2{margin-bottom:6px}
+.challenge .cell{border:0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.tools-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.kbd{font:12px ui-monospace,Menlo,monospace;border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--card2)}
+.err-ex{margin-bottom:16px}
+.glossary-term{font-weight:800;color:var(--accent2)}
+.noscript{padding:30px;text-align:center}
+@media (max-width:860px){.stepper .sgrid{grid-template-columns:minmax(0,1fr)}.stepper .sstate{border-left:0;border-top:1px solid var(--border)}.cell .btns{margin-left:0}}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
+<aside id="side" aria-label="Lessons">
+  <a class="brand" href="#/home"><span class="logo">Py</span><span><b>Python Playground</b><small>Learn by running code</small></span></a>
+  <div class="sidetools">
+    <input id="search" type="search" placeholder="Search lessons..." aria-label="Search lessons">
+    <div class="progress"><span id="progText">0 completed</span><div class="bar"><i id="progBar"></i></div></div>
+    <div id="pyStatus" class="py-chip idle" role="status"><i></i><span>Python: starts when you run code</span></div>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+<div id="scrim"></div>
+<main>
+  <div id="top">
+    <button id="menuBtn" aria-label="Open lesson menu">&#9776; Lessons</button>
+    <button id="themeBtn" aria-label="Toggle light or dark theme">Light theme</button>
+  </div>
+  <div id="view" tabindex="-1"></div>
+</main>
+<noscript><p style="padding:40px">This app needs JavaScript turned on.</p></noscript>
+<script>
+'use strict';
+const R = String.raw;
+const CATS = {
+  basics: ['Python Basics', '--c0'], flow: ['Decisions & Loops', '--c3'], data: ['Collections', '--c1'],
+  funcs: ['Functions & Modules', '--c2'], safe: ['Errors & Files', '--c5'], oop: ['Objects', '--c4'],
+  fun: ['Draw & Plot', '--c7'], real: ['Real Programs', '--c6'], tools: ['Study Tools', '--c0']
+};
+const Lessons = { list: [], byId: {}, add(l) { this.list.push(l); this.byId[l.id] = l; } };
+
+/* LESSONS:BEGIN */
+Lessons.add({
+  id: 'hello', cat: 'basics', title: 'Your first program', sub: 'print() shows things on screen', tags: 'print output hello string',
+  idea: R`<p>A <b>program</b> is a list of instructions the computer follows from top to bottom. The simplest instruction is <span class="mono">print()</span>, which shows something on the screen.</p><p>Text goes inside quotes. Quotes tell Python "this is words, not a command".</p>`,
+  analogy: R`<p>A program is a recipe. The computer is a very literal cook that does exactly the steps you wrote, in order, and never guesses what you meant.</p>`,
+  steps: [R`Write <span class="mono">print(</span>`, R`Put your text inside quotes`, R`Close with <span class="mono">)</span>`, R`Press Run and read the output`],
+  remember: ['print("text")', R`<p>Text needs quotes. Numbers do not. Each <span class="mono">print</span> starts a new line.</p>`],
+  cells: [
+    { title: 'Say hello', desc: 'Change the words and run it again.', code: R`print("Hello, world!")
+print("I am learning Python")
+print(2 + 3)` },
+    { title: 'Several things in one print', desc: 'Separate items with commas. Python puts a space between them.', code: R`print("Cats have", 4, "legs")
+print("Two plus two is", 2 + 2)
+print("Line one\nLine two")` }
+  ],
+  reading: R`<p>Each line of code runs top to bottom. <span class="mono">\n</span> inside quotes means "start a new line". Notice that <span class="mono">2 + 3</span> printed <b>5</b>: Python worked it out first.</p>`,
+  challenge: { prompt: R`<p>Print exactly this line: <span class="mono">Python is fun</span></p>`, starter: R`# write your print here
+`, check: R`expect(out.strip() == "Python is fun", "The output should be exactly: Python is fun")`, solution: R`print("Python is fun")`, hint: R`Use print("...") with the words inside the quotes.` },
+  use: R`Every program you ever write will use print() to see what is going on, even large ones.`,
+  good: ['Run your code often, after every small change', 'Read the output carefully'], watch: ['Forgetting the closing bracket', 'Using curly quotes copied from a document instead of plain " quotes'],
+  quiz: [['What does print("Hi") show?', ['"Hi" with quotes', 'Hi', 'Nothing', 'An error'], 1, 'The quotes mark the text; they are not printed.'],
+    ['Which line is valid Python?', ['print "Hi"', 'print("Hi")', 'Print(Hi)', 'say("Hi")'], 1, 'print needs brackets and the text needs quotes.'],
+    ['What does print(2 + 3) show?', ['2 + 3', '5', '23', 'Error'], 1, 'Python does the sum first and prints the answer.']]
+});
+
+Lessons.add({
+  id: 'variables', cat: 'basics', title: 'Variables', sub: 'Name a value so you can reuse it', tags: 'variable assign name type',
+  idea: R`<p>A <b>variable</b> is a name that points to a value. You make one with <span class="mono">=</span>, which means "store this", not "equals".</p><p>Every value has a <b>type</b>: <span class="mono">int</span> (whole number), <span class="mono">float</span> (decimal), <span class="mono">str</span> (text), <span class="mono">bool</span> (True or False).</p>`,
+  analogy: R`<p>A variable is a labelled box. The label is the name, the thing inside is the value. You can swap what is in the box any time.</p>`,
+  steps: [R`Pick a clear name like <span class="mono">age</span>`, R`Write <span class="mono">age = 12</span>`, R`Use the name later: <span class="mono">print(age)</span>`, R`Change it with a new <span class="mono">=</span>`],
+  remember: ['name = value', R`<p>Names use letters, digits and underscores, and cannot start with a digit. Use lower_case_with_underscores.</p>`],
+  cells: [
+    { title: 'Make and change variables', code: R`city = "Paris"
+population = 2.1   # millions
+is_capital = True
+print(city, population, is_capital)
+
+population = population + 0.1
+print("Now:", population)` },
+    { title: 'What type is it?', desc: 'type() tells you what kind of value you have.', code: R`print(type(7))
+print(type(7.0))
+print(type("7"))
+print(type(True))
+print(7 + 7, "7" + "7")` }
+  ],
+  reading: R`<p>The last line shows why types matter: numbers add up (<b>14</b>) but text sticks together (<b>77</b>).</p>`,
+  challenge: { prompt: R`<p>Create a variable <span class="mono">score</span> with the value <b>10</b>, then add 5 to it so it becomes <b>15</b>.</p>`, starter: R`score = 10
+# now add 5 to score
+`, check: R`expect("score" in globals(), "Make a variable called score.")
+expect(score == 15, "score should end up as 15, but it is " + repr(score))`, solution: R`score = 10
+score = score + 5`, hint: R`score = score + 5 reads the old value, adds 5, and stores it back.` },
+  use: R`Variables hold everything: user names, prices, counters, game scores.`,
+  good: ['Choose names that explain themselves: price, not p', 'Use lower_case_with_underscores'], watch: ['Python is case-sensitive: Age and age are different', R`Do not name a variable <span class="mono">print</span> or <span class="mono">list</span>`],
+  quiz: [['What does x = 5 do?', ['Tests if x equals 5', 'Stores 5 under the name x', 'Prints 5', 'Deletes x'], 1, '= stores a value.'],
+    ['What type is "42"?', ['int', 'float', 'str', 'bool'], 2, 'Anything in quotes is text.'],
+    ['Which is a valid variable name?', ['2cats', 'my-score', 'my_score', 'my score'], 2, 'Letters, digits and underscores only, not starting with a digit.']]
+});
+
+Lessons.add({
+  id: 'numbers', cat: 'basics', title: 'Numbers and maths', sub: 'Arithmetic, // and %', tags: 'math operators integer float round modulo',
+  idea: R`<p>Python is a great calculator. Beyond <span class="mono">+ - * /</span> there are three handy extras: <span class="mono">**</span> (power), <span class="mono">//</span> (divide and drop the remainder) and <span class="mono">%</span> (the remainder).</p>`,
+  analogy: R`<p>Share 17 sweets among 5 friends. Each gets <b>3</b> (<span class="mono">17 // 5</span>) and <b>2</b> are left over (<span class="mono">17 % 5</span>).</p>`,
+  steps: [R`Use <span class="mono">+ - * /</span> as on a calculator`, R`<span class="mono">**</span> raises to a power`, R`<span class="mono">//</span> and <span class="mono">%</span> give the quotient and remainder`, R`Brackets decide the order`],
+  remember: ['7 // 2 = 3,  7 % 2 = 1', R`<p><span class="mono">/</span> always gives a float: <span class="mono">6 / 3</span> is <span class="mono">2.0</span>.</p>`],
+  cells: [
+    { title: 'The operators', code: R`print(7 + 2, 7 - 2, 7 * 2)
+print(7 / 2, 7 // 2, 7 % 2)
+print(2 ** 10)
+print((1 + 2) * 3, 1 + 2 * 3)` },
+    { title: 'Rounding and floats', code: R`print(round(3.14159, 2))
+print(0.1 + 0.2)
+print(round(0.1 + 0.2, 2))
+print(abs(-9), max(3, 8, 5), min(3, 8, 5))` }
+  ],
+  reading: R`<p><span class="mono">0.1 + 0.2</span> is not exactly 0.3. Computers store decimals in binary, so tiny errors appear. Round when you display money or measurements.</p>`,
+  challenge: { prompt: R`<p>Set <span class="mono">minutes = 135</span>. Use <span class="mono">//</span> and <span class="mono">%</span> to create <span class="mono">hours</span> and <span class="mono">mins</span> (so 2 hours and 15 mins).</p>`, starter: R`minutes = 135
+hours = 
+mins = 
+`, check: R`expect(hours == 2, "hours should be 2")
+expect(mins == 15, "mins should be 15")`, solution: R`minutes = 135
+hours = minutes // 60
+mins = minutes % 60`, hint: R`There are 60 minutes in an hour. // gives whole hours, % gives what is left.` },
+  use: R`Totals, averages, converting units, working out change, splitting bills.`,
+  good: ['Use brackets to make the order obvious', 'round() numbers before showing them'], watch: ['/ gives a float even for whole results', 'Never compare floats with == after maths; they may differ by a tiny amount'],
+  quiz: [['What is 17 % 5?', ['3', '2', '3.4', '12'], 1, 'The remainder of 17 divided by 5 is 2.'], ['What is 2 ** 3?', ['6', '8', '9', '5'], 1, '2 to the power 3 is 8.'], ['What is 7 // 2?', ['3.5', '4', '3', '1'], 2, 'Floor division drops the remainder.']]
+});
+
+Lessons.add({
+  id: 'strings', cat: 'basics', title: 'Strings (text)', sub: 'Slicing, methods and f-strings', tags: 'string text f-string upper lower split join index slice',
+  idea: R`<p>A <b>string</b> is a sequence of characters. You can look at one character with <span class="mono">s[0]</span>, take a piece with <span class="mono">s[1:4]</span>, and transform it with methods like <span class="mono">.upper()</span>.</p><p><b>f-strings</b> put variables inside text: <span class="mono">f"Hi {name}"</span>.</p>`,
+  analogy: R`<p>A string is a row of beads, each with a position starting at <b>0</b>. Slicing cuts a section of the row; methods return a new, changed row.</p>`,
+  steps: [R`Count positions from 0`, R`<span class="mono">s[a:b]</span> includes a, excludes b`, R`Methods return new strings; the old one is unchanged`, R`Use f-strings to mix text and values`],
+  remember: ['s[0]  s[-1]  s[1:4]', R`<p>Strings are <b>immutable</b>: you cannot change a letter in place, only build a new string.</p>`],
+  cells: [
+    { title: 'Indexing and slicing', code: R`word = "Python"
+print(word[0], word[-1])
+print(word[1:4])
+print(word[:2], word[2:])
+print(len(word))` },
+    { title: 'Methods and f-strings', code: R`name = "  ada lovelace  "
+clean = name.strip().title()
+print(clean)
+print(clean.upper(), clean.lower())
+print(clean.replace("Ada", "Augusta"))
+words = "red,green,blue".split(",")
+print(words, "-".join(words))
+age = 36
+print(f"{clean} was {age}, next year {age + 1}")` }
+  ],
+  reading: R`<p><span class="mono">split</span> turns text into a list; <span class="mono">join</span> glues a list back into text. <span class="mono">{age + 1}</span> inside an f-string is evaluated.</p>`,
+  challenge: { prompt: R`<p>Given <span class="mono">word = "banana"</span>, set <span class="mono">first3</span> to its first three letters and <span class="mono">shout</span> to the whole word in capitals.</p>`, starter: R`word = "banana"
+first3 = 
+shout = 
+`, check: R`expect(first3 == "ban", "first3 should be 'ban'")
+expect(shout == "BANANA", "shout should be 'BANANA'")`, solution: R`word = "banana"
+first3 = word[:3]
+shout = word.upper()`, hint: R`word[:3] takes everything before position 3. .upper() makes capitals.` },
+  use: R`Cleaning user input, building messages, reading names and addresses.`,
+  good: ['Prefer f-strings over joining with +', 'strip() user input before using it'], watch: ['Index out of range: "abc"[5] is an error', 'Cannot add a number to text: "a" + 1'],
+  quiz: [['What is "Python"[1:4]?', ['Pyt', 'yth', 'ytho', 'Pyth'], 1, 'Positions 1, 2, 3.'], ['What does "a,b".split(",") give?', ['"ab"', '["a", "b"]', '"a b"', 'Error'], 1, 'split makes a list.'], ['Can you do s[0] = "X"?', ['Yes', 'No, strings are immutable', 'Only for numbers', 'Only with .set()'], 1, 'Build a new string instead.']]
+});
+
+Lessons.add({
+  id: 'input', cat: 'basics', title: 'Asking the user', sub: 'input() and converting types', tags: 'input int float convert',
+  idea: R`<p><span class="mono">input("question")</span> waits for the user and gives back <b>text</b>, always. To use the answer as a number, convert it with <span class="mono">int()</span> or <span class="mono">float()</span>.</p><p>Here, the <b>Program input</b> box under the editor plays the keyboard: one line per answer.</p>`,
+  analogy: R`<p>input() is a cashier asking a question and writing your reply on a slip. The slip always has words on it; it is up to you to read "12" as the number twelve.</p>`,
+  steps: [R`Call <span class="mono">input("prompt")</span>`, R`Store the reply in a variable`, R`Convert with <span class="mono">int()</span> if you need a number`, R`Use it`],
+  remember: ['age = int(input("Age? "))', R`<p>input() returns a <span class="mono">str</span>. <span class="mono">"5" + "5"</span> is <span class="mono">"55"</span>, not 10.</p>`],
+  cells: [
+    { title: 'Greeter', stdin: 'Maya\n12', code: R`name = input("Your name? ")
+age = int(input("Your age? "))
+print("Hello", name)
+print("Next year you will be", age + 1)` },
+    { title: 'The classic mistake', desc: 'Remove the int(...) fix and see what happens.', stdin: '4\n6', code: R`a = input("First number? ")
+b = input("Second number? ")
+print("Joined as text:", a + b)
+print("Added as numbers:", int(a) + int(b))` }
+  ],
+  reading: R`<p>Text "4" and "6" joined to "46", but after <span class="mono">int()</span> they add to 10.</p>`,
+  challenge: { prompt: R`<p>Ask for a number and print its double, like <span class="mono">Double: 14</span> when the input is 7.</p>`, stdin: '7', starter: R`n = input("Number? ")
+# print "Double: " followed by the doubled number
+`, check: R`import re
+expect(re.search(r"Double:\s*14\b", out), "With input 7 the output should include: Double: 14")`, solution: R`n = int(input("Number? "))
+print("Double:", n * 2)`, hint: R`Convert with int() first, then multiply by 2.` },
+  use: R`Quizzes, calculators, forms: anything interactive.`,
+  good: ['Convert right away: x = int(input(...))', 'Tell the user what you expect in the prompt'], watch: ['int("abc") crashes; the Errors lesson shows how to handle that', 'int("3.5") fails; use float() first'],
+  quiz: [['What type does input() return?', ['int', 'float', 'str', 'depends'], 2, 'Always text.'], ['"3" + "4" is?', ['7', '"34"', 'Error', '12'], 1, 'Text joins.'], ['How to read a whole number?', ['int(input())', 'input(int)', 'number(input())', 'input().int'], 0, 'Wrap input() in int().']]
+});
+
+Lessons.add({
+  id: 'if', cat: 'flow', title: 'Making decisions', sub: 'if, elif, else and booleans', tags: 'if else elif condition boolean compare and or not',
+  idea: R`<p>An <b>if</b> statement runs a block of code only when a condition is True. <span class="mono">elif</span> adds more options and <span class="mono">else</span> catches everything else.</p><p>The block is marked by a colon and <b>indentation</b> (4 spaces).</p>`,
+  analogy: R`<p>A traffic light: if it is green, go; elif amber, slow down; else stop. Only one branch happens.</p>`,
+  steps: [R`Write a condition: <span class="mono">age >= 18</span>`, R`End the line with a colon`, R`Indent the code that belongs inside`, R`Add <span class="mono">elif</span> / <span class="mono">else</span> if needed`],
+  remember: ['==  !=  <  >  <=  >=', R`<p><span class="mono">=</span> stores, <span class="mono">==</span> compares. Combine tests with <span class="mono">and</span>, <span class="mono">or</span>, <span class="mono">not</span>.</p>`],
+  cells: [
+    { title: 'Grade bands', desc: 'Change score and run again. Try Step through to watch which branch is taken.', code: R`score = 72
+if score >= 90:
+    grade = "A"
+elif score >= 70:
+    grade = "B"
+else:
+    grade = "C"
+print("Grade:", grade)` },
+    { title: 'and / or / not', code: R`age = 15
+has_ticket = True
+if age >= 12 and has_ticket:
+    print("Welcome in")
+if age < 5 or age > 65:
+    print("Discount")
+print(not has_ticket)
+print(5 > 3, 5 == 3, "a" < "b")` }
+  ],
+  reading: R`<p>Python checks the conditions in order and takes the <b>first</b> that is True. A score of 95 is also >= 70, but the A branch wins because it is first.</p>`,
+  challenge: { prompt: R`<p>Given <span class="mono">n</span>, set <span class="mono">kind</span> to <span class="mono">"even"</span> or <span class="mono">"odd"</span>. Your code is tested with several values of <span class="mono">n</span>.</p>`, starter: R`n = 7
+kind = ""
+# set kind to "even" or "odd"
+`, check: R`expect(kind == "odd", "With n = 7, kind should be 'odd'")
+src2 = source.replace("n = 7", "n = 10", 1)
+ns = {}
+exec(src2, ns)
+expect(ns["kind"] == "even", "With n = 10, kind should be 'even'. Did you test n instead of a fixed number?")`, solution: R`n = 7
+if n % 2 == 0:
+    kind = "even"
+else:
+    kind = "odd"`, hint: R`A number is even when n % 2 == 0.` },
+  use: R`Every decision in software: logins, game rules, validation.`,
+  good: ['Keep conditions simple and readable', 'Put the most specific test first'], watch: ['Using = instead of ==', 'Forgetting the colon or the indentation'],
+  quiz: [['Which tests equality?', ['=', '==', '=>', '!'], 1, '== compares.'], ['If score is 95, which branch runs in the grade code?', ['A', 'B', 'C', 'All'], 0, 'First true branch only.'], ['What does not True give?', ['True', 'False', '0', 'Error'], 1, 'not flips it.']]
+});
+
+Lessons.add({
+  id: 'for', cat: 'flow', title: 'Loops with for', sub: 'Repeat things with range() and lists', tags: 'for loop range iterate accumulator break continue',
+  idea: R`<p>A <b>for loop</b> repeats a block once for each item. <span class="mono">range(5)</span> gives 0,1,2,3,4. You can also loop over a string or a list.</p><p>A common pattern is the <b>accumulator</b>: start a total at 0 and add to it each time round.</p>`,
+  analogy: R`<p>Handing out worksheets: for each student in the row, give one sheet. The loop variable is "the student in front of me right now".</p>`,
+  steps: [R`<span class="mono">for item in something:</span>`, R`Indent the body`, R`The variable takes each value in turn`, R`Use <span class="mono">break</span> to stop early`],
+  remember: ['range(start, stop, step)', R`<p>range stops <b>before</b> the stop value. <span class="mono">range(1, 4)</span> is 1, 2, 3.</p>`],
+  cells: [
+    { title: 'Counting and totals', desc: 'Try Step through to watch total grow.', code: R`total = 0
+for n in range(1, 6):
+    total = total + n
+    print("n =", n, "total =", total)
+print("Sum:", total)` },
+    { title: 'Loop over text and lists', code: R`for letter in "abc":
+    print(letter.upper())
+
+for fruit in ["apple", "kiwi", "plum"]:
+    print(fruit, len(fruit))
+
+for i in range(10, 0, -3):
+    print(i)` }
+  ],
+  challenge: { prompt: R`<p>Use a loop to add up the numbers from 1 to 100 into <span class="mono">total</span> (the answer is 5050).</p>`, starter: R`total = 0
+# loop here
+`, check: R`expect(total == 5050, "total should be 5050, but it is " + repr(total))
+expect("for" in source or "while" in source, "Use a loop to do it.")`, solution: R`total = 0
+for n in range(1, 101):
+    total += n`, hint: R`range(1, 101) goes from 1 to 100. Add each n to total.` },
+  use: R`Processing every row of a file, every pixel of an image, every message in a chat.`,
+  good: ['Prefer looping directly over items, not indexes', 'Name the loop variable after one item: for fruit in fruits'], watch: ['range(5) never reaches 5', 'Changing a list while looping over it'],
+  quiz: [['What does range(3) give?', ['1,2,3', '0,1,2', '0,1,2,3', '3'], 1, 'Starts at 0, stops before 3.'], ['What does break do?', ['Skips one round', 'Stops the loop', 'Restarts', 'Crashes'], 1, 'It leaves the loop.'], ['An accumulator starts at?', ['the first item', '0 (or empty)', '1 always', 'None'], 1, 'Start neutral, then add.']]
+});
+
+Lessons.add({
+  id: 'while', cat: 'flow', title: 'Loops with while', sub: 'Repeat until something changes', tags: 'while loop condition infinite break',
+  idea: R`<p>A <b>while loop</b> repeats as long as its condition is True. Use it when you do not know in advance how many rounds are needed.</p><p>Something inside the loop must eventually make the condition False, or it runs forever.</p>`,
+  analogy: R`<p>"Keep stirring until the sauce thickens". You do not count stirs; you check the sauce each time.</p>`,
+  steps: [R`Set up a starting value`, R`<span class="mono">while condition:</span>`, R`Do the work and <b>change</b> something`, R`Loop checks again`],
+  remember: ['while keep_going:', R`<p>If the condition never becomes False you get an infinite loop. The Stop button (and a 12 second limit) rescue you here.</p>`],
+  cells: [
+    { title: 'Doubling', code: R`money = 100
+years = 0
+while money < 200:
+    money = money * 1.07
+    years += 1
+print("Doubled after", years, "years")` },
+    { title: 'Guessing game', stdin: '3\n8\n5', desc: 'The secret is 5. The program input box holds the guesses.', code: R`secret = 5
+guess = 0
+tries = 0
+while guess != secret:
+    guess = int(input("Guess: "))
+    tries += 1
+    if guess < secret:
+        print("Too low")
+    elif guess > secret:
+        print("Too high")
+print("Got it in", tries, "tries")` }
+  ],
+  challenge: { prompt: R`<p>Start with <span class="mono">n = 1</span> and keep doubling it while it is less than 1000. At the end <span class="mono">n</span> should be 1024.</p>`, starter: R`n = 1
+# while loop here
+`, check: R`expect(n == 1024, "n should end at 1024, but it is " + repr(n))
+expect("while" in source, "Use a while loop.")`, solution: R`n = 1
+while n < 1000:
+    n = n * 2`, hint: R`while n < 1000: then n = n * 2 inside.` },
+  use: R`Menus that repeat, retrying a network call, games that run until you quit.`,
+  good: ['Make sure the loop body changes the condition', 'Use break for "stop right now"'], watch: ['Infinite loops', 'Off-by-one: < versus <='],
+  quiz: [['When prefer while over for?', ['Never', 'Unknown number of rounds', 'Looping a list', 'Printing'], 1, 'while waits for a condition.'], ['What stops an infinite loop?', ['Nothing', 'Condition becoming False or break', 'print', 'Restarting the computer only'], 1, 'Change the condition or break.'], ['while False: runs how many times?', ['0', '1', 'forever', 'Error'], 0, 'Never starts.']]
+});
+
+Lessons.add({
+  id: 'lists', cat: 'data', title: 'Lists', sub: 'Ordered, changeable collections', tags: 'list append remove sort index slice len',
+  idea: R`<p>A <b>list</b> holds many values in order, inside square brackets. You can add, remove, sort and slice it, and loop over it.</p>`,
+  analogy: R`<p>A shopping list on paper: items in order, you can add or cross off, and you can read item number 3.</p>`,
+  steps: [R`Make one: <span class="mono">nums = [3, 1, 2]</span>`, R`Read: <span class="mono">nums[0]</span>`, R`Change: <span class="mono">append, remove, sort</span>`, R`Loop: <span class="mono">for n in nums</span>`],
+  remember: ['list.append(x)   len(list)   sorted(list)', R`<p>Lists are <b>mutable</b>: methods like <span class="mono">append</span> change the list itself and return None.</p>`],
+  cells: [
+    { title: 'Basic list work', code: R`nums = [30, 10, 20]
+nums.append(40)
+print(nums, len(nums))
+print(nums[0], nums[-1], nums[1:3])
+nums.sort()
+print(nums)
+print(sum(nums), max(nums), min(nums))
+print(20 in nums)` },
+    { title: 'List comprehension', desc: 'A one-line loop that builds a list.', code: R`squares = [n * n for n in range(1, 8)]
+print(squares)
+evens = [n for n in range(20) if n % 2 == 0]
+print(evens)
+names = ["ana", "bo", "cy"]
+print([s.title() for s in names])` }
+  ],
+  reading: R`<p>The pattern is <span class="mono">[what for item in source if condition]</span>.</p>`,
+  challenge: { prompt: R`<p>Given <span class="mono">nums</span>, build <span class="mono">big</span>: a list of only the numbers greater than 10, in the same order.</p>`, starter: R`nums = [4, 15, 8, 23, 11, 2]
+big = []
+`, check: R`expect(big == [15, 23, 11], "big should be [15, 23, 11], but it is " + repr(big))`, solution: R`nums = [4, 15, 8, 23, 11, 2]
+big = [n for n in nums if n > 10]`, hint: R`Loop over nums and keep n only if n > 10 (a comprehension with if, or a for loop with append).` },
+  use: R`Scores, to-do items, rows of data, anything you have many of.`,
+  good: ['Use sorted() to leave the original unchanged', 'Use comprehensions for simple transforms'], watch: ['x = x.sort() sets x to None', 'IndexError when the position is too big'],
+  quiz: [['nums[-1] is?', ['first', 'last', 'error', 'length'], 1, 'Negative counts from the end.'], ['What does append return?', ['The list', 'None', 'The item', 'True'], 1, 'It changes the list and returns None.'], ['len([1,2,3])?', ['2', '3', '4', '1'], 1, 'Three items.']]
+});
+
+Lessons.add({
+  id: 'dicts', cat: 'data', title: 'Dictionaries', sub: 'Look things up by key', tags: 'dict key value get items counting',
+  idea: R`<p>A <b>dictionary</b> stores <b>key: value</b> pairs. You look up a value by its key, fast, no matter how big it is.</p>`,
+  analogy: R`<p>A phone book: look up a name (the key) to get a number (the value).</p>`,
+  steps: [R`Make: <span class="mono">d = {"a": 1}</span>`, R`Read: <span class="mono">d["a"]</span> or <span class="mono">d.get("a", 0)</span>`, R`Add or change: <span class="mono">d["b"] = 2</span>`, R`Loop: <span class="mono">for k, v in d.items()</span>`],
+  remember: ['d[key] = value', R`<p>Use <span class="mono">.get(key, default)</span> to avoid a KeyError when a key may be missing.</p>`],
+  cells: [
+    { title: 'A price list', code: R`prices = {"apple": 0.5, "melon": 3.0}
+prices["kiwi"] = 0.8
+print(prices["apple"])
+print(prices.get("grape", "not sold"))
+for item, cost in prices.items():
+    print(item, "costs", cost)
+print("kiwi" in prices, len(prices))` },
+    { title: 'Counting with a dict', code: R`text = "the cat and the hat and the bat"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+print(counts)
+best = max(counts, key=counts.get)
+print("Most common:", best, counts[best])` }
+  ],
+  challenge: { prompt: R`<p>Count how many times each letter appears in <span class="mono">word = "hello"</span> into a dict called <span class="mono">freq</span> (so <span class="mono">freq["l"]</span> is 2).</p>`, starter: R`word = "hello"
+freq = {}
+`, check: R`expect(freq == {"h": 1, "e": 1, "l": 2, "o": 1}, "freq should be {'h': 1, 'e': 1, 'l': 2, 'o': 1}, but it is " + repr(freq))`, solution: R`word = "hello"
+freq = {}
+for ch in word:
+    freq[ch] = freq.get(ch, 0) + 1`, hint: R`Loop over the letters. freq.get(ch, 0) + 1 handles the first time you see a letter.` },
+  use: R`Settings, JSON data, counting, caches, anything "name to value".`,
+  good: ['Use .get() for optional keys', 'Keys must be unchangeable (strings, numbers, tuples)'], watch: ['KeyError for missing keys', 'Keys are unique: assigning again overwrites'],
+  quiz: [['How to read a key safely?', ['d[k]', 'd.get(k)', 'd.k', 'd(k)'], 1, '.get returns None (or a default) if missing.'], ['Can two keys be equal?', ['Yes', 'No, the second overwrites', 'Only strings', 'Error'], 1, 'Keys are unique.'], ['for k, v in d.items() gives?', ['keys only', 'values only', 'key and value', 'indexes'], 2, 'Both.']]
+});
+
+Lessons.add({
+  id: 'tuples-sets', cat: 'data', title: 'Tuples and sets', sub: 'Fixed groups and unique items', tags: 'tuple set unique unpack union intersection',
+  idea: R`<p>A <b>tuple</b> is like a list that cannot change: <span class="mono">(3, 4)</span>. A <b>set</b> keeps only unique items and is great for "is it in here?" and removing duplicates.</p>`,
+  analogy: R`<p>A tuple is a GPS coordinate: fixed, a pair that belongs together. A set is a guest list: nobody appears twice and order does not matter.</p>`,
+  steps: [R`Tuple: <span class="mono">p = (3, 4)</span>`, R`Unpack: <span class="mono">x, y = p</span>`, R`Set: <span class="mono">{1, 2, 2}</span> becomes <span class="mono">{1, 2}</span>`, R`Combine with <span class="mono">| &amp; -</span>`],
+  remember: ['set(list) removes duplicates', R`<p>Sets have no order and no indexing. Use <span class="mono">sorted(s)</span> to show them in order.</p>`],
+  cells: [
+    { title: 'Tuples', code: R`point = (3, 4)
+x, y = point
+print(x, y)
+def min_max(nums):
+    return min(nums), max(nums)
+low, high = min_max([5, 2, 9])
+print(low, high)` },
+    { title: 'Sets', code: R`a = {1, 2, 3, 4}
+b = {3, 4, 5}
+print(sorted(a | b), sorted(a & b), sorted(a - b))
+dupes = [1, 2, 2, 3, 3, 3]
+print(sorted(set(dupes)))
+print(3 in a, 9 in a)` }
+  ],
+  challenge: { prompt: R`<p>Given the list <span class="mono">emails</span> with repeats, set <span class="mono">unique</span> to a sorted list of the distinct emails.</p>`, starter: R`emails = ["b@x.com", "a@x.com", "b@x.com", "c@x.com", "a@x.com"]
+unique = []
+`, check: R`expect(unique == ["a@x.com", "b@x.com", "c@x.com"], "unique should be the three distinct emails in sorted order, but it is " + repr(unique))`, solution: R`emails = ["b@x.com", "a@x.com", "b@x.com", "c@x.com", "a@x.com"]
+unique = sorted(set(emails))`, hint: R`set() removes duplicates and sorted() puts the result in order (it returns a list).` },
+  use: R`Removing duplicates, fast membership tests, returning two values from a function.`,
+  good: ['Use tuples for small fixed records', 'Use sets for membership tests'], watch: ['{} is an empty dict, not an empty set; use set()', 'Tuple with one item needs a comma: (5,)'],
+  quiz: [['Which removes duplicates?', ['list()', 'set()', 'tuple()', 'dict()'], 1, 'Sets hold unique items.'], ['Can you change a tuple item?', ['Yes', 'No', 'Only numbers', 'Only with append'], 1, 'Tuples are immutable.'], ['What is {1,2} & {2,3}?', ['{1,2,3}', '{2}', '{1,3}', '{}'], 1, 'The overlap.']]
+});
+
+Lessons.add({
+  id: 'functions', cat: 'funcs', title: 'Functions', sub: 'Reusable blocks with def and return', tags: 'function def return parameter argument default',
+  idea: R`<p>A <b>function</b> is a named block of code you can run many times. It takes <b>parameters</b> (inputs) and hands back a result with <span class="mono">return</span>.</p>`,
+  analogy: R`<p>A vending machine: put in a coin and a choice (the inputs), get a snack back (the return value). You do not need to know how it works inside.</p>`,
+  steps: [R`<span class="mono">def name(params):</span>`, R`Indent the body`, R`<span class="mono">return</span> the answer`, R`Call it: <span class="mono">name(args)</span>`],
+  remember: ['def f(x): return x * 2', R`<p>Defining a function does not run it. A function with no <span class="mono">return</span> gives back <span class="mono">None</span>.</p>`],
+  cells: [
+    { title: 'Define and call', desc: 'Step through to watch the jump into the function and back.', code: R`def area(width, height):
+    return width * height
+
+room = area(4, 5)
+print("Room:", room)
+print("Hall:", area(2, 10))` },
+    { title: 'Default values', code: R`def greet(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+
+print(greet("Ana"))
+print(greet("Bo", "Hi"))
+print(greet(greeting="Hey", name="Cy"))` }
+  ],
+  challenge: { prompt: R`<p>Write a function <span class="mono">is_even(n)</span> that returns <b>True</b> if n is even and <b>False</b> otherwise.</p>`, starter: R`def is_even(n):
+    pass
+`, check: R`expect(callable(is_even), "Define a function called is_even.")
+expect(call(is_even, 4) is True, "is_even(4) should return True")
+expect(call(is_even, 7) is False, "is_even(7) should return False")
+expect(call(is_even, 0) is True, "is_even(0) should return True")`, solution: R`def is_even(n):
+    return n % 2 == 0`, hint: R`n % 2 == 0 is already True or False. Return it.` },
+  use: R`Everything: splitting a big program into small named steps you can test.`,
+  good: ['One function, one job', 'Return values instead of printing inside, so the result can be reused'], watch: ['Forgetting return gives None', 'Calling without brackets: area instead of area(4, 5)'],
+  quiz: [['What does return do?', ['Prints', 'Sends a value back and exits', 'Repeats', 'Imports'], 1, 'It ends the function with a result.'], ['A function without return gives?', ['0', 'None', '""', 'Error'], 1, 'None.'], ['def runs the function?', ['Yes', 'No, it only defines it', 'Sometimes', 'Only once'], 1, 'You must call it.']]
+});
+
+Lessons.add({
+  id: 'scope', cat: 'funcs', title: 'Scope and good functions', sub: 'Local vs global, and docstrings', tags: 'scope local global docstring pure side effect',
+  idea: R`<p>Variables made <b>inside</b> a function are <b>local</b>: they vanish when it ends. A function can read globals, but should normally get its inputs as parameters and send results out with return.</p>`,
+  analogy: R`<p>Each function is a private room. Notes written on the room's whiteboard are wiped when you leave. Pass things in through the door (parameters) and carry results out (return).</p>`,
+  steps: [R`Local names live only inside`, R`Parameters are local too`, R`Return what the caller needs`, R`Add a docstring to explain it`],
+  remember: ['def f(x):\n    """What it does."""', R`<p>If you assign a name inside a function, it is a new local variable, even if a global has the same name.</p>`],
+  cells: [
+    { title: 'Local variables', desc: 'Step through to see "GLOBAL VARIABLES" and the function frame as separate boxes.', code: R`total = 100
+
+def add_tax(price):
+    tax = price * 0.2
+    return price + tax
+
+print(add_tax(50))
+print(total)
+# print(tax)   # NameError: tax only exists inside the function` },
+    { title: 'Docstrings and help', code: R`def average(nums):
+    """Return the mean of a list of numbers."""
+    return sum(nums) / len(nums)
+
+print(average([2, 4, 9]))
+print(average.__doc__)` }
+  ],
+  challenge: { prompt: R`<p>Write <span class="mono">average(nums)</span> returning the mean, and <b>return 0</b> for an empty list instead of crashing.</p>`, starter: R`def average(nums):
+    pass
+`, check: R`expect(callable(average), "Define average(nums).")
+expect(call(average, [2, 4, 9]) == 5, "average([2, 4, 9]) should be 5")
+expect(call(average, []) == 0, "average([]) should be 0")`, solution: R`def average(nums):
+    if not nums:
+        return 0
+    return sum(nums) / len(nums)`, hint: R`Check for an empty list first: if not nums: return 0.` },
+  use: R`Writing code others can read, test and reuse.`,
+  good: ['Pass inputs as parameters', 'Write a one-line docstring'], watch: ['Mutating a list passed in changes the caller\'s list', 'UnboundLocalError when you assign a name you also read'],
+  quiz: [['Where does a local variable live?', ['Everywhere', 'Only inside its function', 'In a file', 'Forever'], 1, 'Gone when the function ends.'], ['A docstring is?', ['A comment with #', 'A string at the top of a function', 'A variable', 'A loop'], 1, 'Triple-quoted description.'], ['Best way to get data into a function?', ['global variables', 'parameters', 'input only', 'print'], 1, 'Parameters keep it testable.']]
+});
+
+Lessons.add({
+  id: 'modules', cat: 'funcs', title: 'Modules and the standard library', sub: 'import math, random, datetime and more', tags: 'import module math random datetime statistics collections',
+  idea: R`<p>Python comes with hundreds of ready-made tools called <b>modules</b>. <span class="mono">import math</span> gives you <span class="mono">math.sqrt</span>, <span class="mono">import random</span> gives dice and shuffles.</p>`,
+  analogy: R`<p>A toolbox in the garage. You do not make a hammer each time. You go and fetch the one you need with <span class="mono">import</span>.</p>`,
+  steps: [R`<span class="mono">import module</span>`, R`Use <span class="mono">module.thing</span>`, R`Or <span class="mono">from math import sqrt</span>`, R`Use <span class="mono">dir(module)</span> to explore`],
+  remember: ['import math', R`<p>Use <span class="mono">random.seed(n)</span> to make "random" results repeatable.</p>`],
+  cells: [
+    { title: 'math and statistics', code: R`import math, statistics
+print(math.sqrt(144), math.pi)
+print(math.floor(3.9), math.ceil(3.1))
+data = [2, 4, 4, 4, 5, 5, 7, 9]
+print(statistics.mean(data), statistics.median(data), statistics.stdev(data))` },
+    { title: 'random and collections', code: R`import random
+from collections import Counter
+random.seed(42)
+print(random.randint(1, 6))
+print(random.choice(["red", "green", "blue"]))
+cards = list(range(1, 6))
+random.shuffle(cards)
+print(cards)
+print(Counter("mississippi").most_common(2))` }
+  ],
+  challenge: { prompt: R`<p>Use the <span class="mono">math</span> module to set <span class="mono">hyp</span> to the hypotenuse of a right triangle with sides 3 and 4.</p>`, starter: R`import math
+hyp = 
+`, check: R`expect(abs(hyp - 5) < 1e-9, "hyp should be 5.0")
+expect("math." in source, "Use the math module (for example math.sqrt or math.hypot).")`, solution: R`import math
+hyp = math.sqrt(3 ** 2 + 4 ** 2)`, hint: R`math.sqrt(3**2 + 4**2), or math.hypot(3, 4).` },
+  use: R`Dates and times, JSON, maths, random numbers, counting: all without installing anything.`,
+  good: ['Look in the standard library first', 'Put imports at the top'], watch: ['Do not name your file the same as a module (random.py)', 'This playground has no numpy or pandas; they need a separate install'],
+  quiz: [['How to use sqrt after import math?', ['sqrt(9)', 'math.sqrt(9)', 'import sqrt', 'math(sqrt, 9)'], 1, 'Prefix with the module name.'], ['What does random.seed(1) do?', ['Nothing', 'Makes results repeatable', 'Makes them slower', 'Deletes'], 1, 'Same seed, same sequence.'], ['Counter is from?', ['math', 'collections', 'random', 'sys'], 1, 'collections.Counter.']]
+});
+
+Lessons.add({
+  id: 'errors', cat: 'safe', title: 'Handling errors', sub: 'try, except and raising your own', tags: 'try except error exception ValueError raise finally',
+  idea: R`<p>When something goes wrong Python raises an <b>exception</b> and stops. With <span class="mono">try / except</span> you catch the problem and carry on with a friendly message.</p>`,
+  analogy: R`<p>A safety net under a trapeze artist. If the move fails, the net catches them and the show goes on.</p>`,
+  steps: [R`Put risky code in <span class="mono">try:</span>`, R`Catch a specific type in <span class="mono">except ValueError:</span>`, R`Handle it (message, default, retry)`, R`Use <span class="mono">raise</span> to signal your own errors`],
+  remember: ['try: ... except ValueError: ...', R`<p>Catch the <b>specific</b> exception you expect, not a bare <span class="mono">except:</span>, or you hide real bugs.</p>`],
+  cells: [
+    { title: 'Safe number reading', stdin: 'abc\n12', code: R`def read_int(prompt):
+    while True:
+        text = input(prompt)
+        try:
+            return int(text)
+        except ValueError:
+            print(repr(text), "is not a whole number, try again")
+
+n = read_int("Number? ")
+print("Doubled:", n * 2)` },
+    { title: 'Raising errors', code: R`def sqrt_positive(x):
+    if x < 0:
+        raise ValueError("x must not be negative")
+    return x ** 0.5
+
+try:
+    print(sqrt_positive(16))
+    print(sqrt_positive(-4))
+except ValueError as e:
+    print("Caught:", e)
+finally:
+    print("done")` }
+  ],
+  challenge: { prompt: R`<p>Write <span class="mono">safe_div(a, b)</span> that returns <span class="mono">a / b</span>, or <b>None</b> if b is zero. Use try/except.</p>`, starter: R`def safe_div(a, b):
+    pass
+`, check: R`expect(callable(safe_div), "Define safe_div(a, b).")
+expect(call(safe_div, 10, 4) == 2.5, "safe_div(10, 4) should be 2.5")
+expect(call(safe_div, 1, 0) is None, "safe_div(1, 0) should be None")
+expect("try" in source and "except" in source, "Use try and except.")`, solution: R`def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None`, hint: R`Put a / b inside try and catch ZeroDivisionError.` },
+  use: R`Reading user input, files and networks, where things regularly go wrong.`,
+  good: ['Catch specific exceptions', 'Keep the try block small'], watch: ['A bare except hides bugs', 'Do not silently pass on errors you do not understand'],
+  quiz: [['Which catches a bad int("x")?', ['except ValueError', 'except KeyError', 'except IndexError', 'except NameError'], 0, 'int of bad text raises ValueError.'], ['finally runs?', ['Only on error', 'Only on success', 'Always', 'Never'], 2, 'Always.'], ['raise does what?', ['Ignores errors', 'Signals an error', 'Prints', 'Retries'], 1, 'It creates an exception.']]
+});
+
+Lessons.add({
+  id: 'files', cat: 'safe', title: 'Files', sub: 'Read and write text with open()', tags: 'file open read write with csv',
+  idea: R`<p><span class="mono">open(name, "w")</span> writes a file, <span class="mono">"r"</span> reads it. Always use <span class="mono">with</span>, which closes the file for you even if something goes wrong.</p><p>In this playground files live in memory for the current run only, but the code is exactly what you use on a real computer.</p>`,
+  analogy: R`<p>Opening a notebook: open, write or read, and close it again. <span class="mono">with</span> is a helper that always closes it for you.</p>`,
+  steps: [R`<span class="mono">with open("f.txt", "w") as f:</span>`, R`<span class="mono">f.write("text\n")</span>`, R`Read back: <span class="mono">f.read()</span> or loop over lines`, R`The file closes at the end of with`],
+  remember: ['with open(path, mode) as f:', R`<p>Modes: <span class="mono">"r"</span> read, <span class="mono">"w"</span> overwrite, <span class="mono">"a"</span> append.</p>`],
+  cells: [
+    { title: 'Write then read', code: R`with open("notes.txt", "w") as f:
+    f.write("apples\n")
+    f.write("bananas\n")
+    f.write("cherries\n")
+
+with open("notes.txt") as f:
+    for line in f:
+        print(line.strip().upper())` },
+    { title: 'A tiny CSV', code: R`rows = ["name,score", "Ana,90", "Bo,72", "Cy,85"]
+with open("scores.csv", "w") as f:
+    f.write("\n".join(rows))
+
+total = 0
+with open("scores.csv") as f:
+    next(f)               # skip the header
+    for line in f:
+        name, score = line.strip().split(",")
+        total += int(score)
+        print(name, score)
+print("Average:", total / 3)` }
+  ],
+  challenge: { prompt: R`<p>Write the numbers 1 to 5, one per line, into <span class="mono">nums.txt</span>. Then read the file back and set <span class="mono">total</span> to their sum (15).</p>`, starter: R`# write nums.txt, then read it back
+total = 0
+`, check: R`expect(total == 15, "total should be 15, but it is " + repr(total))
+expect(open("nums.txt").read().split() == ["1","2","3","4","5"], "nums.txt should contain 1 to 5, one per line.")`, solution: R`with open("nums.txt", "w") as f:
+    for n in range(1, 6):
+        f.write(str(n) + "\n")
+total = 0
+with open("nums.txt") as f:
+    for line in f:
+        total += int(line)`, hint: R`f.write needs a string: str(n) + "\n". When reading, int(line) works even with the trailing newline.` },
+  use: R`Saving results, loading data, logs, configs.`,
+  good: ['Always use with', 'Strip newlines from each line'], watch: ['"w" erases an existing file', 'f.write only takes strings'],
+  quiz: [['Which mode overwrites?', ['r', 'w', 'a', 'x'], 1, '"w" starts a fresh file.'], ['Why use with?', ['Speed', 'It closes the file for you', 'Colours', 'Required'], 1, 'Automatic closing.'], ['f.write(5) works?', ['Yes', 'No, needs a string', 'Only in "a"', 'Sometimes'], 1, 'Convert with str().']]
+});
+
+Lessons.add({
+  id: 'json', cat: 'safe', title: 'JSON data', sub: 'The format the web speaks', tags: 'json dumps loads dict list api',
+  idea: R`<p><b>JSON</b> is text that looks like Python dicts and lists. It is how web services and apps exchange data. The <span class="mono">json</span> module converts between JSON text and Python values.</p>`,
+  analogy: R`<p>JSON is a shipping box: you pack your data flat (<span class="mono">dumps</span>), post it, and the receiver unpacks it (<span class="mono">loads</span>).</p>`,
+  steps: [R`<span class="mono">import json</span>`, R`<span class="mono">json.dumps(obj)</span> makes text`, R`<span class="mono">json.loads(text)</span> makes Python values`, R`Navigate with <span class="mono">data["key"][0]</span>`],
+  remember: ['json.dumps(x, indent=2)', R`<p>JSON keys are always strings. <span class="mono">True</span> becomes <span class="mono">true</span>, <span class="mono">None</span> becomes <span class="mono">null</span>.</p>`],
+  cells: [
+    { title: 'Python to JSON and back', code: R`import json
+person = {"name": "Ana", "langs": ["Python", "C"], "active": True, "boss": None}
+text = json.dumps(person, indent=2)
+print(text)
+back = json.loads(text)
+print(back["langs"][0], type(back))` },
+    { title: 'Reading nested data', code: R`import json
+raw = '{"city": "Oslo", "days": [{"d": "Mon", "t": 4}, {"d": "Tue", "t": 7}]}'
+data = json.loads(raw)
+for day in data["days"]:
+    print(data["city"], day["d"], day["t"], "degrees")
+avg = sum(d["t"] for d in data["days"]) / len(data["days"])
+print("Average:", avg)` }
+  ],
+  challenge: { prompt: R`<p>Parse the JSON text in <span class="mono">raw</span> and set <span class="mono">names</span> to the list of the names of the people.</p>`, starter: R`import json
+raw = '{"people": [{"name": "Ana"}, {"name": "Bo"}, {"name": "Cy"}]}'
+names = []
+`, check: R`expect(names == ["Ana", "Bo", "Cy"], "names should be ['Ana', 'Bo', 'Cy'], but it is " + repr(names))`, solution: R`import json
+raw = '{"people": [{"name": "Ana"}, {"name": "Bo"}, {"name": "Cy"}]}'
+data = json.loads(raw)
+names = [p["name"] for p in data["people"]]`, hint: R`data = json.loads(raw), then loop over data["people"] and take p["name"].` },
+  use: R`Web APIs, config files, saving app state.`,
+  good: ['Use indent=2 when humans will read it', 'Check a key exists with .get()'], watch: ['json.loads needs valid JSON: double quotes only', 'Tuples come back as lists'],
+  quiz: [['loads turns text into?', ['A file', 'Python values', 'Numbers only', 'HTML'], 1, 'Text to objects.'], ['JSON null in Python?', ['0', 'None', '""', 'False'], 1, 'None.'], ['JSON uses which quotes?', ['Single', 'Double', 'Backticks', 'None'], 1, 'Double quotes only.']]
+});
+
+Lessons.add({
+  id: 'classes', cat: 'oop', title: 'Classes and objects', sub: 'Bundle data and behaviour', tags: 'class object self init method attribute',
+  idea: R`<p>A <b>class</b> is a blueprint. An <b>object</b> is one thing built from it. The blueprint says what data each object holds (<b>attributes</b>) and what it can do (<b>methods</b>).</p>`,
+  analogy: R`<p>A class is a cookie cutter, the objects are the cookies. Every cookie has its own icing (data) but the same shape and the same "eat" action (methods).</p>`,
+  steps: [R`<span class="mono">class Dog:</span>`, R`<span class="mono">__init__</span> sets up each new object`, R`<span class="mono">self</span> means "this object"`, R`Make one: <span class="mono">d = Dog("Rex")</span>`],
+  remember: ['class Name:\n    def __init__(self, ...):', R`<p>Every method takes <span class="mono">self</span> first; Python passes it automatically when you call <span class="mono">obj.method()</span>.</p>`],
+  cells: [
+    { title: 'A bank account', desc: 'Step through to watch balance change inside the object.', code: R`class Account:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def describe(self):
+        return f"{self.owner} has {self.balance}"
+
+a = Account("Ana", 100)
+b = Account("Bo")
+a.deposit(50)
+print(a.describe())
+print(b.describe())` },
+    { title: 'Printing objects nicely', code: R`class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+    def move(self, dx, dy):
+        return Point(self.x + dx, self.y + dy)
+
+p = Point(1, 2)
+print(p, p.move(3, 3))` }
+  ],
+  challenge: { prompt: R`<p>Write a class <span class="mono">Counter</span> that starts at 0, has a method <span class="mono">add()</span> that increases the count by 1, and an attribute <span class="mono">count</span>.</p>`, starter: R`class Counter:
+    pass
+`, check: R`expect("Counter" in globals(), "Define class Counter.")
+c = Counter()
+expect(getattr(c, "count", None) == 0, "A new Counter should have count == 0")
+c.add(); c.add()
+expect(c.count == 2, "After add() twice, count should be 2")`, solution: R`class Counter:
+    def __init__(self):
+        self.count = 0
+    def add(self):
+        self.count += 1`, hint: R`Set self.count = 0 in __init__. add() does self.count += 1.` },
+  use: R`Games (players, enemies), apps (users, orders), almost every large program.`,
+  good: ['Give classes singular noun names, capitalised', 'Keep methods small'], watch: ['Forgetting self in a method', 'Forgetting self. before an attribute'],
+  quiz: [['What is self?', ['A module', 'The object itself', 'A loop', 'A class'], 1, 'The object the method runs on.'], ['__init__ runs when?', ['Object is created', 'Program ends', 'Never', 'Each print'], 0, 'It sets up a new object.'], ['Class vs object?', ['Same thing', 'Blueprint vs thing made from it', 'Object is bigger', 'Class is a number'], 1, 'Blueprint and instance.']]
+});
+
+Lessons.add({
+  id: 'inherit', cat: 'oop', title: 'Inheritance', sub: 'Build new classes from old ones', tags: 'inheritance super override polymorphism',
+  idea: R`<p>A class can <b>inherit</b> from another, getting all its attributes and methods for free, then add or change some. Changing one is called <b>overriding</b>.</p>`,
+  analogy: R`<p>"A puppy is a dog, and a dog is an animal". Puppies inherit eating and sleeping from animals and add their own tricks.</p>`,
+  steps: [R`<span class="mono">class Dog(Animal):</span>`, R`Dog gets Animal's methods`, R`Redefine a method to override it`, R`<span class="mono">super()</span> calls the parent's version`],
+  remember: ['class Child(Parent):', R`<p>Same method name, different behaviour per class, called through the same code, is <b>polymorphism</b>.</p>`],
+  cells: [
+    { title: 'Animals', code: R`class Animal:
+    def __init__(self, name):
+        self.name = name
+    def speak(self):
+        return "..."
+    def intro(self):
+        return f"{self.name} says {self.speak()}"
+
+class Dog(Animal):
+    def speak(self):
+        return "Woof"
+
+class Cat(Animal):
+    def speak(self):
+        return "Meow"
+
+for pet in [Dog("Rex"), Cat("Tom"), Animal("Thing")]:
+    print(pet.intro())` },
+    { title: 'Using super()', code: R`class Shape:
+    def __init__(self, name):
+        self.name = name
+
+class Square(Shape):
+    def __init__(self, side):
+        super().__init__("square")
+        self.side = side
+    def area(self):
+        return self.side ** 2
+
+s = Square(4)
+print(s.name, s.area(), isinstance(s, Shape))` }
+  ],
+  challenge: { prompt: R`<p>Class <span class="mono">Bird</span> is given. Write <span class="mono">Penguin(Bird)</span> that overrides <span class="mono">fly()</span> to return <span class="mono">"cannot fly"</span>.</p>`, starter: R`class Bird:
+    def fly(self):
+        return "flying"
+
+class Penguin(Bird):
+    pass
+`, check: R`expect(Bird().fly() == "flying", "Leave Bird as it is.")
+expect(issubclass(Penguin, Bird), "Penguin must inherit from Bird.")
+expect(Penguin().fly() == "cannot fly", "Penguin().fly() should return 'cannot fly'")`, solution: R`class Bird:
+    def fly(self):
+        return "flying"
+
+class Penguin(Bird):
+    def fly(self):
+        return "cannot fly"`, hint: R`Define fly inside Penguin with the new return value.` },
+  use: R`Frameworks, game objects, any set of things that share behaviour.`,
+  good: ['Use inheritance for "is a" relationships', 'Prefer simple classes over deep trees'], watch: ['Forgetting super().__init__()', 'Over-using inheritance when a function would do'],
+  quiz: [['Overriding means?', ['Deleting a class', 'Redefining a parent method', 'Importing', 'Copying'], 1, 'The child supplies its own version.'], ['super() gives?', ['The parent class', 'A module', 'A loop', 'self'], 0, 'Access to the parent.'], ['isinstance(Dog(), Animal)?', ['False', 'True', 'Error', 'None'], 1, 'A Dog is an Animal.']]
+});
+
+Lessons.add({
+  id: 'turtle', cat: 'fun', title: 'Drawing with turtle', sub: 'Move a pen and make pictures', tags: 'turtle draw forward left color loop shapes',
+  idea: R`<p>The <span class="mono">turtle</span> module gives you a pen on a canvas. Tell it to move <span class="mono">forward</span> and turn <span class="mono">left</span> or <span class="mono">right</span>, and it draws as it goes.</p><p>Loops make this powerful: four forward-and-turn steps draw a square.</p>`,
+  analogy: R`<p>You are giving walking directions to a robot holding a pen: "walk 100 steps, turn 90 degrees, repeat".</p>`,
+  steps: [R`<span class="mono">import turtle</span>`, R`<span class="mono">forward(d)</span>, <span class="mono">left(a)</span>`, R`Repeat with a for loop`, R`<span class="mono">color()</span>, <span class="mono">penup()</span> and <span class="mono">goto()</span> add control`],
+  remember: ['for _ in range(4): forward(100); left(90)', R`<p>For a regular shape with n sides, turn <b>360 / n</b> degrees each corner.</p>`],
+  cells: [
+    { title: 'A square and a star', code: R`import turtle as t
+for _ in range(4):
+    t.forward(80)
+    t.left(90)
+
+t.penup(); t.goto(-150, -100); t.pendown()
+t.color("gold")
+for _ in range(5):
+    t.forward(120)
+    t.right(144)` },
+    { title: 'A colourful spiral', desc: 'Change the angle (91) to 89 or 120 for different art.', code: R`import turtle as t
+t.speed(0)
+colors = ["red", "orange", "green", "blue", "purple"]
+for i in range(80):
+    t.color(colors[i % 5])
+    t.forward(i * 3)
+    t.left(91)` }
+  ],
+  reading: R`<p>The picture is drawn when the program finishes. Use Replay to watch it get drawn.</p>`,
+  challenge: { prompt: R`<p>Draw a <b>triangle</b> with sides of 100 using a loop. (Hint: how many degrees at each corner?) The checker looks for three drawn lines.</p>`, starter: R`import turtle as t
+`, check: R`lines = [i for i in scene if i["t"] == "line"]
+expect(len(lines) == 3, "A triangle has exactly 3 sides, so you should draw 3 lines.")`, solution: R`import turtle as t
+for _ in range(3):
+    t.forward(100)
+    t.left(120)`, hint: R`Repeat 3 times: forward(100), left(120).` },
+  use: R`Learning loops visually, generative art, teaching.`,
+  good: ['Use loops, not copy-paste', 'Use penup() before moving without drawing'], watch: ['turtle here is a lightweight version that draws on the page', 'Large angles and distances can leave the canvas'],
+  quiz: [['Turn per corner for a square?', ['45', '90', '120', '180'], 1, '360/4 = 90.'], ['What does penup do?', ['Erases', 'Moves without drawing', 'Stops', 'Colours'], 1, 'Lifts the pen.'], ['Turn for a triangle?', ['60', '90', '120', '45'], 2, '360/3 = 120.']]
+});
+
+Lessons.add({
+  id: 'charts', cat: 'fun', title: 'Charts', sub: 'Plot numbers with bar, line and scatter', tags: 'chart plot bar line scatter hist data visualization',
+  idea: R`<p>A picture of numbers shows patterns that a table hides. In this playground the small <span class="mono">chart</span> module provides <span class="mono">bar</span>, <span class="mono">line</span>, <span class="mono">scatter</span> and <span class="mono">hist</span>, then <span class="mono">show()</span> to draw it.</p><p>The idea mirrors matplotlib, the standard Python plotting library, so you can transfer what you learn.</p>`,
+  analogy: R`<p>A chart is a map of your data. You decide which numbers go along each road (axis) and what kind of marker to use.</p>`,
+  steps: [R`<span class="mono">import chart</span>`, R`Call <span class="mono">chart.bar(labels, values)</span> or line/scatter`, R`Add labels in <span class="mono">chart.show(title=..., xlabel=...)</span>`, R`Read it`],
+  remember: ['chart.line(xs, ys)  chart.show(title="...")', R`<p>Bar needs labels and heights. Line and scatter need x and y lists of the same length.</p>`],
+  cells: [
+    { title: 'A bar chart', code: R`import chart
+fruits = ["apple", "kiwi", "plum", "pear"]
+sold = [30, 12, 21, 18]
+chart.bar(fruits, sold)
+chart.show(title="Fruit sold", ylabel="kg")` },
+    { title: 'Lines you compute', code: R`import chart
+xs = list(range(0, 11))
+chart.line(xs, [x for x in xs], label="linear")
+chart.line(xs, [x * x / 10 for x in xs], label="quadratic")
+chart.show(title="Growth", xlabel="time", ylabel="size")` }
+  ],
+  challenge: { prompt: R`<p>Plot the cubes of 1 to 10 as a <b>line</b> chart (x from 1 to 10, y = x cubed) and call <span class="mono">chart.show()</span>.</p>`, starter: R`import chart
+`, check: R`expect(len(figs) >= 1, "Call chart.show() to draw the chart.")
+s = figs[-1]["series"][0]
+expect(s["k"] == "line", "Use chart.line for a line chart.")
+expect(s["y"] == [x**3 for x in range(1, 11)], "y should be the cubes of 1..10 (1, 8, 27, ...).")`, solution: R`import chart
+xs = list(range(1, 11))
+chart.line(xs, [x ** 3 for x in xs])
+chart.show(title="Cubes")`, hint: R`xs = list(range(1, 11)); chart.line(xs, [x**3 for x in xs]); chart.show().` },
+  use: R`Reports, science, exploring any dataset before using it.`,
+  good: ['Always label the axes and give a title', 'Choose bar for categories and line for change over time'], watch: ['Mismatched list lengths', 'A chart without show() draws nothing'],
+  quiz: [['Best chart for sales per product?', ['line', 'bar', 'scatter', 'none'], 1, 'Categories suit bars.'], ['Which draws the chart?', ['chart.line', 'chart.show', 'print', 'import'], 1, 'show renders it.'], ['Scatter shows?', ['A trend over time only', 'Individual points', 'Totals', 'Text'], 1, 'Each (x, y) as a dot.']]
+});
+
+Lessons.add({
+  id: 'text', cat: 'real', title: 'Project: word counter', sub: 'Clean text, count words, rank them', tags: 'project text count words split dict sort',
+  idea: R`<p>Put it together: take a paragraph, clean it, split it into words, count them with a dictionary, and rank the results. This pattern is the heart of search engines and text analysis.</p>`,
+  analogy: R`<p>Counting votes: read each ballot, put a tally mark under the right name, then see who has the most.</p>`,
+  steps: [R`Lower-case and remove punctuation`, R`<span class="mono">split()</span> into words`, R`Count with a dict or <span class="mono">Counter</span>`, R`Sort by count and show the top`],
+  remember: ['sorted(d.items(), key=lambda kv: kv[1], reverse=True)', R`<p><span class="mono">key=</span> tells sorted what to sort by. <span class="mono">lambda</span> is a tiny unnamed function.</p>`],
+  cells: [
+    { title: 'Top words', code: R`text = """The quick brown fox jumps over the lazy dog.
+The dog barks; the fox runs away. Quick, quick!"""
+
+cleaned = ""
+for ch in text.lower():
+    if ch.isalpha() or ch == " " or ch == "\n":
+        cleaned += ch
+counts = {}
+for w in cleaned.split():
+    counts[w] = counts.get(w, 0) + 1
+
+ranked = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)
+for word, n in ranked[:4]:
+    print(f"{word:8} {n}")` },
+    { title: 'Plot it', code: R`import chart
+words = ["the", "quick", "fox", "dog"]
+chart.bar(words, [4, 3, 2, 2])
+chart.show(title="Word counts", ylabel="times")` }
+  ],
+  challenge: { prompt: R`<p>Write <span class="mono">longest(sentence)</span> that returns the longest word in the sentence (the first one if tied).</p>`, starter: R`def longest(sentence):
+    pass
+`, check: R`expect(callable(longest), "Define longest(sentence).")
+expect(call(longest, "I love programming in Python") == "programming", "longest('I love programming in Python') should be 'programming'")
+expect(call(longest, "aa bb cc") == "aa", "With a tie, return the first word.")`, solution: R`def longest(sentence):
+    best = ""
+    for w in sentence.split():
+        if len(w) > len(best):
+            best = w
+    return best`, hint: R`Loop over sentence.split(), keeping the longest so far. Use > not >= so ties keep the first.` },
+  use: R`Search, spam filters, summarising feedback, any text data.`,
+  good: ['Clean the data before counting', 'Break the task into small functions'], watch: ['Punctuation sticks to words unless you remove it', 'Upper and lower case count as different words'],
+  quiz: [['Why lower-case first?', ['Prettier', '"The" and "the" should match', 'Required', 'Faster'], 1, 'So the same word is counted once.'], ['sorted(..., reverse=True) gives?', ['Smallest first', 'Largest first', 'Random', 'Unchanged'], 1, 'Descending order.'], ['What is lambda?', ['A loop', 'A small unnamed function', 'A module', 'A type'], 1, 'Handy for key=.']]
+});
+
+Lessons.add({
+  id: 'sim', cat: 'real', title: 'Project: simulating chance', sub: 'Dice, averages and the law of large numbers', tags: 'project random simulation dice probability histogram',
+  idea: R`<p>You can learn about chance by <b>simulating</b> it. Roll virtual dice thousands of times and watch the pattern appear. With few rolls results are noisy; with many they settle near the true probability.</p>`,
+  analogy: R`<p>Flip a coin 4 times and you may see 4 heads. Flip it 4,000 times and it will be very close to half. The more tries, the more reliable the average.</p>`,
+  steps: [R`<span class="mono">random.seed()</span> for repeatability`, R`Repeat an experiment many times`, R`Count outcomes`, R`Chart the result`],
+  remember: ['random.randint(1, 6)', R`<p>Probability is roughly <b>favourable outcomes / total tries</b>.</p>`],
+  cells: [
+    { title: 'Two dice', code: R`import random
+random.seed(7)
+sums = {}
+for _ in range(3000):
+    s = random.randint(1, 6) + random.randint(1, 6)
+    sums[s] = sums.get(s, 0) + 1
+for s in sorted(sums):
+    print(s, "#" * (sums[s] // 25), sums[s])` },
+    { title: 'Chart the distribution', code: R`import random, chart
+random.seed(7)
+rolls = [random.randint(1, 6) + random.randint(1, 6) for _ in range(3000)]
+chart.hist(rolls, bins=11)
+chart.show(title="Sum of two dice", xlabel="sum", ylabel="count")` }
+  ],
+  reading: R`<p>7 is the most common sum because it can be made in 6 ways (1+6, 2+5, ... 6+1), while 2 can only be made one way.</p>`,
+  challenge: { prompt: R`<p>Estimate the chance of rolling a <b>six</b> with one die by simulating 6000 rolls with <span class="mono">random.seed(1)</span>. Set <span class="mono">p</span> to the fraction of sixes (it should be close to 0.167).</p>`, starter: R`import random
+random.seed(1)
+p = 0
+`, check: R`expect(0.14 < p < 0.19, "p should be near 0.167, but it is " + repr(p))
+expect("randint" in source or "choice" in source or "random()" in source, "Simulate the rolls with the random module.")`, solution: R`import random
+random.seed(1)
+sixes = 0
+for _ in range(6000):
+    if random.randint(1, 6) == 6:
+        sixes += 1
+p = sixes / 6000`, hint: R`Count how many of 6000 rolls equal 6, then divide by 6000.` },
+  use: R`Games, risk estimates, testing ideas before building them.`,
+  good: ['Use a seed while developing', 'Run lots of trials'], watch: ['Small samples lie', 'Without a seed every run is different'],
+  quiz: [['Why more trials?', ['Prettier', 'Averages settle near truth', 'Faster', 'Required'], 1, 'Law of large numbers.'], ['Most likely sum of two dice?', ['2', '6', '7', '12'], 2, 'Six ways to make 7.'], ['random.seed does?', ['Slows', 'Makes it repeatable', 'Deletes', 'Nothing'], 1, 'Same seed, same numbers.']]
+});
+
+Lessons.add({
+  id: 'knn', cat: 'real', title: 'Project: a tiny AI', sub: 'Predict with nearest neighbours in pure Python', tags: 'project ai machine learning knn distance predict classify',
+  idea: R`<p>Here is machine learning with no libraries. To classify a new fruit, look at the <b>closest known fruits</b> and let them vote. That is <b>k-nearest neighbours</b>. You need only a distance function and a loop.</p>`,
+  analogy: R`<p>New in town and unsure which restaurant is good? Ask the three people sitting nearest you what they like. The majority wins.</p>`,
+  steps: [R`Store examples with labels`, R`Measure distance to each`, R`Sort and keep the closest k`, R`Take a vote`],
+  remember: ['distance = sqrt((x1-x2)² + (y1-y2)²)', R`<p>The labelled examples are the "training data". No fitting is needed: the data <i>is</i> the model.</p>`],
+  cells: [
+    { title: 'Apples or oranges?', desc: 'Each fruit is (weight in grams, bumpiness 1-10).', code: R`import math
+from collections import Counter
+
+fruits = [((150, 2), "apple"), ((160, 3), "apple"), ((140, 2), "apple"),
+          ((190, 8), "orange"), ((200, 9), "orange"), ((180, 7), "orange")]
+
+def distance(a, b):
+    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)
+
+def predict(point, k=3):
+    near = sorted(fruits, key=lambda f: distance(f[0], point))[:k]
+    votes = Counter(label for _, label in near)
+    return votes.most_common(1)[0][0]
+
+print(predict((155, 3)))
+print(predict((195, 8)))
+print(predict((170, 5)))` },
+    { title: 'See the data', code: R`import chart
+chart.scatter([150, 160, 140], [2, 3, 2], label="apple")
+chart.scatter([190, 200, 180], [8, 9, 7], label="orange")
+chart.show(title="Fruit", xlabel="weight (g)", ylabel="bumpiness")` }
+  ],
+  challenge: { prompt: R`<p>Write <span class="mono">nearest(point, points)</span> that returns the point in the list closest to <span class="mono">point</span> (use straight-line distance).</p>`, starter: R`def nearest(point, points):
+    pass
+`, check: R`expect(callable(nearest), "Define nearest(point, points).")
+pts = [(0, 0), (5, 5), (9, 1)]
+expect(call(nearest, (6, 4), pts) == (5, 5), "nearest((6, 4), ...) should be (5, 5)")
+expect(call(nearest, (8, 0), pts) == (9, 1), "nearest((8, 0), ...) should be (9, 1)")`, solution: R`import math
+def nearest(point, points):
+    return min(points, key=lambda p: math.dist(p, point))`, hint: R`min(points, key=...) with a key that measures distance to point. math.dist(a, b) does it for you.` },
+  use: R`Recommendations, medical screening, anything that can be framed as "find similar examples".`,
+  good: ['Scale features to similar ranges', 'Choose an odd k to avoid ties'], watch: ['Slow with very big data', 'Distance is meaningless if features have very different scales (grams vs 1-10)'],
+  quiz: [['What does k mean in k-NN?', ['Number of features', 'Number of neighbours that vote', 'Kilometres', 'Kernel'], 1, 'How many neighbours.'], ['Does k-NN train a model?', ['Yes, slowly', 'No, it stores the data', 'Only on a GPU', 'It needs numpy'], 1, 'The data is the model.'], ['Why odd k?', ['Speed', 'Avoid tied votes', 'Required', 'Memory'], 1, 'No 50-50 splits.']]
+});
+
+const ERRORS = [
+  ['SyntaxError: missing colon', R`score = 80
+if score > 50
+    print("pass")`, R`Python could not understand the line because of how it is written. Here the <span class="mono">if</span> line is missing its colon.`, R`Add <span class="mono">:</span> at the end of the if line.`],
+  ['NameError: name is not defined', R`total = 10
+print(totl)`, R`You used a name Python has never seen: usually a typo, or a variable you have not made yet.`, R`Spell it exactly the same each time: <span class="mono">total</span>.`],
+  ['TypeError: mixing text and numbers', R`age = 12
+print("Age: " + age)`, R`You cannot add text and a number.`, R`Convert it with <span class="mono">str(age)</span> or use an f-string: <span class="mono">f"Age: {age}"</span>.`],
+  ['IndexError: list index out of range', R`colors = ["red", "green"]
+print(colors[2])`, R`A list of 2 items has positions 0 and 1 only.`, R`Use <span class="mono">colors[1]</span> or <span class="mono">colors[-1]</span> for the last item.`],
+  ['KeyError: missing dictionary key', R`ages = {"Ana": 30}
+print(ages["Bo"])`, R`That key is not in the dictionary.`, R`Use <span class="mono">ages.get("Bo", "unknown")</span>.`],
+  ['ValueError: bad conversion', R`n = int("twelve")`, R`The text cannot be turned into a number.`, R`Convert only text like <span class="mono">"12"</span>, or catch the error with try/except.`],
+  ['ZeroDivisionError', R`print(10 / 0)`, R`Dividing by zero is impossible.`, R`Check the divisor first: <span class="mono">if b != 0:</span>.`],
+  ['IndentationError', R`def hello():
+print("hi")`, R`Code inside a function, loop or if must be indented.`, R`Indent the body by 4 spaces.`]
+];
+const CHEAT = [
+  ['Printing and variables', R`name = "Ana"
+age = 12
+print(f"{name} is {age}")
+print(type(age))`],
+  ['Decisions', R`x = 7
+if x > 10:
+    print("big")
+elif x > 5:
+    print("medium")
+else:
+    print("small")`],
+  ['Loops', R`for i in range(3):
+    print(i)
+n = 3
+while n > 0:
+    print("n", n)
+    n -= 1`],
+  ['Lists', R`nums = [3, 1, 2]
+nums.append(9)
+print(sorted(nums), len(nums), nums[0], nums[-1])
+print([n * 2 for n in nums if n > 1])`],
+  ['Dictionaries', R`d = {"a": 1}
+d["b"] = 2
+for k, v in d.items():
+    print(k, v)
+print(d.get("z", 0))`],
+  ['Functions', R`def add(a, b=10):
+    """Return a + b."""
+    return a + b
+print(add(1), add(1, 2))`],
+  ['Errors', R`try:
+    int("x")
+except ValueError as e:
+    print("bad:", e)`],
+  ['Classes', R`class Dog:
+    def __init__(self, name):
+        self.name = name
+    def bark(self):
+        return self.name + " says woof"
+print(Dog("Rex").bark())`]
+];
+const GLOSSARY = [
+  ['Argument', 'The actual value you pass into a function when you call it.'], ['Attribute', 'A variable that belongs to an object.'],
+  ['Boolean', 'A value that is True or False.'], ['Bug', 'A mistake in a program.'], ['Class', 'A blueprint for making objects.'],
+  ['Comment', 'A note for humans starting with #. Python ignores it.'], ['Dictionary', 'A collection of key: value pairs.'], ['Exception', 'An error raised while a program runs.'],
+  ['Float', 'A number with a decimal point.'], ['Function', 'A named, reusable block of code.'], ['Immutable', 'Cannot be changed after it is made (strings, tuples).'],
+  ['Index', 'The position of an item, starting at 0.'], ['Integer', 'A whole number.'], ['Iterate', 'To go through items one by one.'],
+  ['List', 'An ordered, changeable collection.'], ['Loop', 'Code that repeats.'], ['Method', 'A function that belongs to an object, like s.upper().'],
+  ['Module', 'A file of ready-made code you import.'], ['Object', 'A thing made from a class, holding data and behaviour.'], ['Parameter', 'A name in a function definition that receives an argument.'],
+  ['Return value', 'The result a function sends back.'], ['Scope', 'Where a variable can be seen.'], ['String', 'Text.'], ['Tuple', 'An ordered collection that cannot be changed.'],
+  ['Variable', 'A name that refers to a value.']
+];
+
+/* LESSONS:END */
+/* ================= Python Playground: app ================= */
+const $ = s => document.querySelector(s);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const k in attrs) {
+    const v = attrs[k];
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'html') n.innerHTML = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c);
+  return n;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+/* ---------- saved progress ---------- */
+const Store = {
+  data: { seen: {}, done: {}, chal: {}, theme: null, scratch: null },
+  load() { try { const s = JSON.parse(localStorage.getItem('pyplayground-v1')); if (s) Object.assign(this.data, s); } catch (e) { /* storage unavailable */ } },
+  save() { try { localStorage.setItem('pyplayground-v1', JSON.stringify(this.data)); } catch (e) { /* storage unavailable */ } }
+};
+
+/* ---------- theme colours read from CSS variables ---------- */
+const Theme = {
+  v: {},
+  refresh() { const cs = getComputedStyle(document.documentElement); for (const k of ['bg', 'bg2', 'text', 'muted', 'grid', 'axis', 'canvas', 'accent', 'accent2', 'accent3', 'good', 'bad', 'warn', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7']) this.v[k] = cs.getPropertyValue('--' + k).trim(); }
+};
+
+/* ================= Python engine (Web Worker + Pyodide) ================= */
+const PyRT = {
+  w: null, readyP: null, status: 'idle', job: null, seq: 0, queue: [], listeners: new Set(), version: '',
+  setStatus(s) { this.status = s; this.listeners.forEach(f => f(s)); },
+  start() {
+    if (this.readyP) return this.readyP;
+    if (location.protocol === 'file:') return Promise.reject(new Error('file'));
+    this.setStatus('loading');
+    this.readyP = new Promise((resolve, reject) => {
+      let w;
+      try { w = new Worker('worker.js', { type: 'module' }); } catch (e) { this.readyP = null; this.setStatus('bad'); reject(e); return; }
+      this.w = w;
+      w.onmessage = ev => this.onMsg(ev.data, resolve, reject);
+      w.onerror = ev => { this.readyP = null; this.w = null; this.setStatus('bad'); reject(new Error(ev.message || 'The Python engine could not start.')); };
+      w.postMessage({ type: 'init' });
+    });
+    return this.readyP;
+  },
+  onMsg(m, resolve, reject) {
+    if (m.type === 'ready') { this.version = m.version; this.setStatus('ready'); resolve(m); }
+    else if (m.type === 'initerror') { this.readyP = null; this.w = null; this.setStatus('bad'); reject(new Error(m.message)); }
+    else if (m.type === 'out') { if (this.job && this.job.id === m.id && this.job.onOut) this.job.onOut(m.kind, m.text); }
+    else if (m.type === 'done' || m.type === 'crash') {
+      if (!this.job || this.job.id !== m.id) return;
+      const j = this.job; this.job = null; clearTimeout(j.timer); this.setStatus('ready');
+      if (m.type === 'crash') j.resolve({ ok: false, error: { type: 'EngineError', msg: m.message, hint: '', line: null, frames: [], src: '' }, vars: [], charts: [] });
+      else { try { j.resolve(JSON.parse(m.result)); } catch (e) { j.resolve({ ok: false, error: { type: 'EngineError', msg: String(e), hint: '', line: null, frames: [], src: '' }, vars: [], charts: [] }); } }
+      this.next();
+    }
+  },
+  kill(reason) {
+    if (this.w) { this.w.terminate(); this.w = null; }
+    this.readyP = null; this.setStatus('idle');
+    const j = this.job; this.job = null;
+    if (j) { clearTimeout(j.timer); j.resolve({ killed: reason, vars: [], charts: [] }); }
+    this.next();
+  },
+  run(o) { return new Promise(resolve => { this.queue.push({ ...o, resolve }); this.next(); }); },
+  async next() {
+    if (this.job || !this.queue.length) return;
+    const o = this.queue.shift();
+    let ready;
+    try { ready = await this.start(); } catch (e) { o.resolve({ failed: String(e.message || e), vars: [], charts: [] }); this.next(); return; }
+    if (this.job) { this.queue.unshift(o); return; }
+    const id = ++this.seq;
+    const job = { id, resolve: o.resolve, onOut: o.onOut, timer: 0 };
+    this.job = job; this.setStatus('running');
+    job.timer = setTimeout(() => this.kill('timeout'), o.timeout || (o.trace ? 20000 : 12000));
+    this.w.postMessage({ type: 'run', id, code: o.code, stdin: o.stdin || '', trace: !!o.trace, check: o.check == null ? null : o.check });
+  }
+};
+
+/* ================= syntax highlighting ================= */
+const KW = new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' '));
+const BI = new Set('print input len range int float str bool list dict set tuple type sum min max abs round sorted reversed enumerate zip map filter open isinstance repr format super object Exception ValueError TypeError KeyError IndexError ZeroDivisionError'.split(' '));
+function highlight(src) {
+  const re = /(#[^\n]*)|("""[\s\S]*?"""|'''[\s\S]*?'''|[fFrRbB]{0,2}"(?:\\.|[^"\\\n])*"|[fFrRbB]{0,2}'(?:\\.|[^'\\\n])*')|(\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)/g;
+  let out = '', last = 0, m, afterDef = false;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += `<span class="c">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="s">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="n">${m[3]}</span>`;
+    else {
+      const w = m[4];
+      if (afterDef) { out += `<span class="f">${w}</span>`; afterDef = false; }
+      else if (KW.has(w)) { out += `<span class="k">${w}</span>`; afterDef = (w === 'def' || w === 'class'); }
+      else if (BI.has(w)) out += `<span class="b">${w}</span>`;
+      else out += w;
+      continue;
+    }
+    afterDef = false;
+  }
+  return out + esc(src.slice(last));
+}
+
+/* ================= code editor ================= */
+function Editor(o) {
+  const gut = el('div', { class: 'gut', 'aria-hidden': 'true' });
+  const hl = el('pre', { class: 'hl', 'aria-hidden': 'true' });
+  const ta = el('textarea', { spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', autocorrect: 'off', wrap: 'off', 'aria-label': o.label || 'Python code editor (Ctrl or Cmd plus Enter runs it; Escape then Tab leaves the editor)', readonly: o.readonly ? true : null });
+  ta.value = o.code || '';
+  const box = el('div', { class: 'ta' }, hl, ta);
+  const root = el('div', { class: 'ed' }, gut, box);
+  let errLine = 0;
+  function sync() {
+    const v = ta.value, lines = v.split('\n'), n = lines.length;
+    hl.innerHTML = highlight(v) + '\n';
+    gut.innerHTML = lines.map((_, i) => `<i${i + 1 === errLine ? ' class="err"' : ''}>${i + 1}</i>`).join('');
+    const lh = 13.5 * 1.6;
+    ta.style.height = hl.style.height = (n * lh + 24) + 'px';
+    const mx = Math.max(...lines.map(l => l.length), 20);
+    ta.style.width = hl.style.width = `calc(${mx}ch + 24px)`;
+  }
+  function insert(text) { ta.focus(); if (!document.execCommand || !document.execCommand('insertText', false, text)) { ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); } }
+  ta.addEventListener('input', () => { errLine = 0; sync(); o.onChange && o.onChange(ta.value); });
+  ta.addEventListener('keydown', e => {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key === 'Enter') { e.preventDefault(); o.onRun && o.onRun(); return; }
+    if (o.readonly) return;
+    if (e.key === 'Tab' && !mod && !e.altKey) {
+      e.preventDefault();
+      const v = ta.value, s = ta.selectionStart, en = ta.selectionEnd;
+      const ls = v.lastIndexOf('\n', s - 1) + 1;
+      if (v.slice(s, en).includes('\n') || e.shiftKey) {
+        let leLine = v.indexOf('\n', en); if (leLine < 0) leLine = v.length;
+        const block = v.slice(ls, leLine);
+        const nb = block.split('\n').map(l => e.shiftKey ? l.replace(/^( {1,4}|\t)/, '') : '    ' + l).join('\n');
+        ta.setSelectionRange(ls, leLine); insert(nb);
+        ta.setSelectionRange(ls, ls + nb.length);
+      } else insert('    ');
+    } else if (e.key === 'Enter' && !mod && !e.shiftKey && !e.altKey) {
+      e.preventDefault();
+      const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf('\n', s - 1) + 1;
+      const before = v.slice(ls, s), ind = before.match(/^ */)[0];
+      insert('\n' + ind + (/:\s*(#.*)?$/.test(before.trimEnd()) && before.trim() ? '    ' : ''));
+    }
+  });
+  sync();
+  return {
+    root, ta, get value() { return ta.value; }, set value(v) { ta.value = v; errLine = 0; sync(); },
+    markError(n) { errLine = n || 0; sync(); }, focus() { ta.focus(); }, refresh: sync
+  };
+}
+
+/* ================= drawing + charts ================= */
+function fitCanvas(c, cssW, cssH) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = Math.round(cssW * dpr); c.height = Math.round(cssH * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g;
+}
+function drawScene(box, d) {
+  const S = 500;
+  const cv = el('canvas', { 'aria-label': 'Drawing made by your program', role: 'img' });
+  const wrap = el('div', { class: 'drawbox' }, cv);
+  const replay = el('button', { type: 'button', class: 'small', text: '↻ Replay drawing' });
+  wrap.append(replay); box.append(wrap);
+  const items = d.items;
+  let raf = 0;
+  function paint(n) {
+    const g = fitCanvas(cv, S, S);
+    g.fillStyle = d.bg || '#ffffff'; g.fillRect(0, 0, S, S);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const X = x => S / 2 + x, Y = y => S / 2 - y;
+    for (let i = 0; i < n; i++) {
+      const it = items[i];
+      if (it.t === 'line') { g.strokeStyle = it.c; g.lineWidth = it.w; g.beginPath(); g.moveTo(X(it.x1), Y(it.y1)); g.lineTo(X(it.x2), Y(it.y2)); g.stroke(); }
+      else if (it.t === 'poly') { g.fillStyle = it.c; g.beginPath(); it.pts.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.closePath(); g.fill(); }
+      else if (it.t === 'dot') { g.fillStyle = it.c; g.beginPath(); g.arc(X(it.x), Y(it.y), it.r, 0, 7); g.fill(); }
+      else if (it.t === 'text') { g.fillStyle = it.c; g.font = `${it.size || 14}px sans-serif`; g.textAlign = it.align === 'center' ? 'center' : it.align === 'right' ? 'right' : 'left'; g.fillText(it.s, X(it.x), Y(it.y)); }
+      else if (it.t === 'stamp') arrow(g, X(it.x), Y(it.y), it.h, it.c);
+    }
+    if (n >= items.length) for (const t of d.turtles || []) arrow(g, X(t.x), Y(t.y), t.h, t.c);
+  }
+  function arrow(g, x, y, h, c) {
+    g.save(); g.translate(x, y); g.rotate(-h * Math.PI / 180); g.fillStyle = c || '#000'; g.strokeStyle = '#333'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(10, 0); g.lineTo(-7, 6); g.lineTo(-4, 0); g.lineTo(-7, -6); g.closePath(); g.fill(); g.stroke(); g.restore();
+  }
+  function play() {
+    cancelAnimationFrame(raf);
+    if (reducedMotion() || items.length < 2) { paint(items.length); return; }
+    const total = Math.min(2200, 300 + items.length * 14), t0 = performance.now();
+    const tick = now => { const f = Math.min(1, (now - t0) / total); paint(Math.round(f * items.length)); if (f < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  replay.addEventListener('click', play);
+  new ResizeObserver(() => { if (!raf) paint(items.length); }).observe(cv);
+  play();
+}
+const niceTicks = (lo, hi, n = 5) => {
+  if (hi === lo) { hi = lo + 1; }
+  const span = hi - lo, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0) || 10 * mag;
+  const a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step, t = [];
+  for (let v = a; v <= b + step / 2; v += step) t.push(+v.toPrecision(12));
+  return t;
+};
+function drawChart(box, fig) {
+  const W = 640, H = 400;
+  const cv = el('canvas', { role: 'img', 'aria-label': 'Chart: ' + (fig.title || 'made by your program') });
+  box.append(el('div', { class: 'drawbox chartbox' }, cv));
+  const T = Theme.v, pal = [T.c0, T.c1, T.c2, T.c3, T.c4, T.c5];
+  function paint() {
+    const g = fitCanvas(cv, W, H);
+    g.fillStyle = T.canvas; g.fillRect(0, 0, W, H);
+    const L = 62, Rr = 20, Tp = fig.title ? 38 : 20, Bt = fig.xlabel ? 56 : 40;
+    const pw = W - L - Rr, ph = H - Tp - Bt;
+    const series = fig.series, bars = series.find(s => s.k === 'bar');
+    let xs = [], ys = [];
+    series.forEach(s => { if (s.k !== 'bar') xs.push(...s.x); ys.push(...s.y); });
+    let xlo = Math.min(...xs), xhi = Math.max(...xs);
+    if (bars) { xlo = 0; xhi = bars.labels.length; }
+    let ylo = Math.min(...ys), yhi = Math.max(...ys);
+    if (bars) ylo = Math.min(0, ylo);
+    const yt = niceTicks(ylo, yhi), xt = bars ? [] : niceTicks(xlo, xhi);
+    if (!bars) { xlo = Math.min(xlo, xt[0]); xhi = Math.max(xhi, xt[xt.length - 1]); }
+    ylo = yt[0]; yhi = yt[yt.length - 1];
+    const px = x => L + (x - xlo) / (xhi - xlo || 1) * pw, py = y => Tp + ph - (y - ylo) / (yhi - ylo || 1) * ph;
+    g.font = '12px sans-serif'; g.fillStyle = T.muted; g.strokeStyle = T.grid; g.lineWidth = 1; g.textAlign = 'right';
+    yt.forEach(v => { g.beginPath(); g.moveTo(L, py(v)); g.lineTo(L + pw, py(v)); g.stroke(); g.fillText(String(v), L - 7, py(v) + 4); });
+    g.textAlign = 'center';
+    xt.forEach(v => g.fillText(String(v), px(v), Tp + ph + 17));
+    g.strokeStyle = T.axis; g.beginPath(); g.moveTo(L, Tp); g.lineTo(L, Tp + ph); g.lineTo(L + pw, Tp + ph); g.stroke();
+    let ci = 0;
+    for (const s of series) {
+      const col = s.color || pal[ci++ % pal.length];
+      if (s.k === 'bar') {
+        const n = s.labels.length, bw = pw / n;
+        s.y.forEach((v, i) => { g.fillStyle = col; const x0 = L + i * bw + bw * (s.hist ? 0.04 : 0.15), w = bw * (s.hist ? 0.92 : 0.7); g.fillRect(x0, Math.min(py(v), py(0)), w, Math.abs(py(0) - py(v))); });
+        g.fillStyle = T.muted; g.textAlign = 'center';
+        s.labels.forEach((l, i) => { if (n <= 14 || i % Math.ceil(n / 14) === 0) g.fillText(l.length > 12 ? l.slice(0, 11) + '…' : l, L + i * bw + bw / 2, Tp + ph + 17); });
+      } else if (s.k === 'line') {
+        g.strokeStyle = col; g.lineWidth = 2.4; g.beginPath(); s.x.forEach((x, i) => i ? g.lineTo(px(x), py(s.y[i])) : g.moveTo(px(x), py(s.y[i]))); g.stroke();
+        if (s.x.length <= 30) { g.fillStyle = col; s.x.forEach((x, i) => { g.beginPath(); g.arc(px(x), py(s.y[i]), 3, 0, 7); g.fill(); }); }
+      } else { g.fillStyle = col; s.x.forEach((x, i) => { g.beginPath(); g.arc(px(x), py(s.y[i]), 4, 0, 7); g.fill(); }); }
+    }
+    g.fillStyle = T.text; g.textAlign = 'center';
+    if (fig.title) { g.font = 'bold 14px sans-serif'; g.fillText(fig.title, L + pw / 2, 22); }
+    g.font = '12px sans-serif';
+    if (fig.xlabel) g.fillText(fig.xlabel, L + pw / 2, H - 10);
+    if (fig.ylabel) { g.save(); g.translate(14, Tp + ph / 2); g.rotate(-Math.PI / 2); g.fillText(fig.ylabel, 0, 0); g.restore(); }
+    const named = series.filter(s => s.label);
+    if (named.length) { let lx = L + 10; ci = 0; series.forEach(s => { const col = s.color || pal[ci++ % pal.length]; if (!s.label) return; g.fillStyle = col; g.fillRect(lx, Tp + 6, 12, 12); g.fillStyle = T.text; g.textAlign = 'left'; g.fillText(s.label, lx + 17, Tp + 16); lx += 30 + g.measureText(s.label).width; }); }
+  }
+  paint(); new ResizeObserver(paint).observe(cv); cv._repaint = paint;
+}
+
+/* ================= step-through visualizer ================= */
+function Stepper(code, r) {
+  const steps = r.steps || [], lines = code.split('\n');
+  let i = 0, timer = 0;
+  const codeBox = el('div', { class: 'scode', role: 'img', 'aria-label': 'Your code with the current line highlighted' });
+  const state = el('div', { class: 'sstate', 'aria-live': 'polite' });
+  const label = el('b', { class: 'hint' });
+  const slider = el('input', { type: 'range', min: 0, max: Math.max(0, steps.length - 1), value: 0, 'aria-label': 'Step number' });
+  const mk = (t, f, ttl) => el('button', { type: 'button', class: 'small', text: t, title: ttl, 'aria-label': ttl, onclick: f });
+  const play = mk('▶ Auto', () => { if (timer) { stop(); return; } play.textContent = '⏸ Pause'; timer = setInterval(() => { if (i >= steps.length - 1) { stop(); return; } go(i + 1); }, 750); }, 'Play automatically');
+  function stop() { clearInterval(timer); timer = 0; play.textContent = '▶ Auto'; }
+  function go(n) {
+    i = Math.max(0, Math.min(steps.length - 1, n)); slider.value = i;
+    const s = steps[i];
+    codeBox.innerHTML = lines.map((l, k) => `<div${k + 1 === s.line ? ' class="cur"' : ''}><b>${k + 1}</b>${highlight(l) || ' '}</div>`).join('');
+    const cur = codeBox.querySelector('.cur'); if (cur && cur.scrollIntoView) { /* keep inside the box only */ const top = cur.offsetTop - codeBox.clientHeight / 2; if (codeBox.scrollHeight > codeBox.clientHeight) codeBox.scrollTop = top; }
+    state.textContent = '';
+    state.append(el('div', { class: 'hint', text: s.ev === 'return' ? `Line ${s.line}: the function is about to hand back its answer.` : `Next to run: line ${s.line}` }));
+    if (s.ret !== null && s.ret !== undefined) state.append(el('div', {}, 'Returns ', el('span', { class: 'retchip', text: s.ret })));
+    for (const f of s.stack) {
+      const tb = f.vars.length ? el('table', {}, el('tr', {}, el('th', { text: 'name' }), el('th', { text: 'type' }), el('th', { text: 'value' })), f.vars.map(v => el('tr', {}, el('td', { text: v.n }), el('td', { text: v.ty }), el('td', { text: v.v })))) : el('div', { class: 'none', text: 'no variables yet' });
+      state.append(el('div', { class: 'frame' }, el('h5', { text: f.f === '<module>' ? 'GLOBAL VARIABLES' : `INSIDE ${f.f}()` }), tb));
+    }
+    state.append(el('div', {}, el('div', { class: 'outlab', text: 'Output so far' }), el('pre', { class: 'out', text: (r.out || '').slice(0, s.out) })));
+    label.textContent = `Step ${i + 1} of ${steps.length}`;
+  }
+  slider.addEventListener('input', () => { stop(); go(+slider.value); });
+  const ctl = el('div', { class: 'sctl' }, mk('⏮', () => { stop(); go(0); }, 'First step'), mk('◀ Back', () => { stop(); go(i - 1); }, 'Previous step'), mk('Next ▶', () => { stop(); go(i + 1); }, 'Next step'), mk('⏭', () => { stop(); go(steps.length - 1); }, 'Last step'), play, slider, label);
+  const root = el('div', { class: 'stepper' }, el('div', { class: 'sgrid' }, codeBox, state), ctl);
+  if (!steps.length) return el('div', { class: 'note', text: 'Nothing to step through: the program has no lines that run.' });
+  go(0);
+  if (r.truncated) root.append(el('div', { class: 'badbox', style: 'margin:0', text: 'Stopped after ' + steps.length + ' steps. Long loops are cut short here so the visualizer stays readable.' }));
+  return root;
+}
+
+/* ================= code cell (run / step / check) ================= */
+const ENGINE_MSG = {
+  file: 'The Python engine needs this page to be served from a web address (like GitHub Pages) instead of opened as a file. Run  python3 -m http.server  in this folder and open http://localhost:8000 .',
+  default: 'The Python engine could not start. Check your internet or try reloading the page. The first start downloads about 13 MB.'
+};
+function Cell(o) {
+  const mode = o.mode || 'cell';
+  const initial = o.code || '';
+  const ed = Editor({ code: initial, readonly: o.readonly, onRun: () => run(false), label: o.label });
+  const outWrap = el('div', { class: 'outwrap', 'aria-live': 'polite' });
+  const needsInput = o.stdin !== undefined || /\binput\s*\(/.test(initial);
+  const stdin = needsInput ? el('textarea', { 'aria-label': 'Program input, one answer per line', placeholder: 'one answer per line', spellcheck: 'false' }) : null;
+  if (stdin) stdin.value = o.stdin || '';
+  const runBtn = el('button', { type: 'button', class: 'run', text: '▶ Run', onclick: () => run(false), title: 'Run (Ctrl or Cmd + Enter)' });
+  const stepBtn = el('button', { type: 'button', text: '👣 Step through', onclick: () => run(true), title: 'Run one line at a time and watch the variables' });
+  const stopBtn = el('button', { type: 'button', class: 'stop', text: '■ Stop', style: 'display:none', onclick: () => PyRT.kill('stopped') });
+  const checkBtn = mode === 'challenge' ? el('button', { type: 'button', class: 'primary', text: '✔ Check my answer', onclick: () => run(false, true) }) : null;
+  const hintBtn = o.hint ? el('button', { type: 'button', class: 'small', text: '💡 Hint', onclick: () => { hintBox.style.display = hintBox.style.display === 'none' ? '' : 'none'; } }) : null;
+  const solBtn = o.solution ? el('button', { type: 'button', class: 'small', text: 'Show solution', onclick: () => { const sh = solBox.style.display === 'none'; solBox.style.display = sh ? '' : 'none'; solBtn.textContent = sh ? 'Hide solution' : 'Show solution'; } }) : null;
+  const resetBtn = el('button', { type: 'button', class: 'small', text: '↺ Reset', onclick: () => { ed.value = initial; outWrap.textContent = ''; } });
+  const copyBtn = el('button', { type: 'button', class: 'small', text: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(ed.value); copyBtn.textContent = 'Copied'; setTimeout(() => copyBtn.textContent = 'Copy', 1200); } catch (e) { copyBtn.textContent = 'Press Ctrl+C'; } } });
+  const hintBox = el('div', { class: 'note', style: 'display:none;margin:10px 16px 0', html: '💡 ' + (o.hint || '') });
+  const solBox = el('div', { style: 'display:none;padding:10px 16px 0' }, el('div', { class: 'outlab', text: 'One possible solution' }), (() => { const e = Editor({ code: o.solution || '', readonly: true, label: 'Solution' }); return e.root; })());
+  const head = el('header', {}, o.title ? el('h3', { text: o.title }) : null, el('div', { class: 'btns' }, runBtn, stepBtn, checkBtn, stopBtn, hintBtn, solBtn, resetBtn, copyBtn), o.desc ? el('p', { html: o.desc }) : null);
+  const root = el('div', { class: 'card cell' }, head, ed.root, stdin ? el('div', { class: 'stdin' }, el('span', { text: 'Program input:' }), stdin) : null, el('div', { class: 'hintline', text: 'Click in the code and edit it freely. Ctrl/Cmd + Enter runs it.' }), hintBox, solBox, outWrap);
+  let busy = false;
+  const setBusy = b => { busy = b; stopBtn.style.display = b ? '' : 'none'; runBtn.disabled = stepBtn.disabled = b; if (checkBtn) checkBtn.disabled = b; };
+
+  async function run(trace, check) {
+    if (busy) return;
+    setBusy(true); ed.markError(0); outWrap.textContent = '';
+    const outLab = el('div', { class: 'outlab', text: 'Output' }), pre = el('pre', { class: 'out', 'aria-label': 'Program output' });
+    if (PyRT.status === 'idle' || PyRT.status === 'bad') pre.textContent = 'Starting Python… (the first time downloads about 13 MB; it is cached after that)';
+    outWrap.append(outLab, pre);
+    let first = true;
+    const r = await PyRT.run({
+      code: ed.value, stdin: stdin ? stdin.value : '', trace, check: check ? o.check : null,
+      onOut: (kind, text) => { if (first) { pre.textContent = ''; first = false; } if (!trace) { pre.append(document.createTextNode(text)); pre.scrollTop = pre.scrollHeight; } }
+    });
+    setBusy(false);
+    if (first) pre.textContent = trace ? '' : '';
+    if (r.failed) { outWrap.textContent = ''; outWrap.append(el('div', { class: 'badbox', text: r.failed === 'file' ? ENGINE_MSG.file : ENGINE_MSG.default + ' (' + r.failed + ')' })); return; }
+    if (r.killed) {
+      outWrap.append(el('div', { class: 'badbox', text: r.killed === 'timeout' ? 'Stopped: the program ran for more than ' + (trace ? 20 : 12) + ' seconds. Is there a loop that never ends, like  while True  without a break?' : 'Stopped. The program did not finish.' }));
+      return;
+    }
+    if (trace) { pre.remove(); outLab.remove(); outWrap.append(el('div', { class: 'outlab', text: 'Step through your program' }), Stepper(ed.value, r)); }
+    else if (!pre.textContent) { pre.textContent = r.ok ? '(the program printed nothing)' : ''; if (!r.ok) { pre.remove(); outLab.remove(); } }
+    if (r.error) {
+      const e = r.error; ed.markError(e.line);
+      outWrap.append(el('div', { class: 'errbox', role: 'alert' },
+        el('div', {}, el('b', { class: 't', text: e.type }), ' ' + (e.line ? `on line ${e.line}` : '') + ': ', el('span', { text: e.msg })),
+        e.src ? el('pre', { text: e.src.trim() }) : null,
+        e.hint ? el('div', { class: 'tip', text: '💡 ' + e.hint }) : null));
+    }
+    if (r.charts && r.charts.length) { const b = el('div'); outWrap.append(el('div', { class: 'outlab', text: 'Chart' }), b); r.charts.forEach(f => drawChart(b, f)); }
+    if (r.draw) { const b = el('div'); outWrap.append(el('div', { class: 'outlab', text: 'Drawing' }), b); drawScene(b, r.draw); }
+    if (r.vars && r.vars.length && r.ok && !trace) {
+      outWrap.append(el('details', { class: 'vars', open: r.vars.length <= 8 ? true : null }, el('summary', { text: `Variables after the run (${r.vars.length})` }),
+        el('table', {}, el('tr', {}, el('th', { text: 'name' }), el('th', { text: 'type' }), el('th', { text: 'value' })), r.vars.map(v => el('tr', {}, el('td', { text: v.n }), el('td', { text: v.ty }), el('td', { text: v.v }))))));
+    }
+    if (check) {
+      if (!r.ok) outWrap.append(el('div', { class: 'badbox', text: 'Your code stopped with an error, so it cannot be checked yet. Fix the error above first.' }));
+      else if (r.check && r.check.passed) { outWrap.append(el('div', { class: 'okbox', role: 'status', text: '✅ Challenge passed! Nice work.' })); o.onPass && o.onPass(); }
+      else outWrap.append(el('div', { class: 'badbox', role: 'status', text: '❌ Not yet: ' + (r.check ? r.check.msg : 'no check ran.') }));
+    }
+    if (o.onRan) o.onRan(r);
+  }
+  return { root, ed, run, get busy() { return busy; } };
+}
+
+/* ================= lessons: registry, quiz, page ================= */
+const teachable = () => Lessons.list.filter(l => l.cat !== 'tools');
+function lessonNo(l) { return teachable().indexOf(l) + 1; }
+function renderQuiz(l, onAll) {
+  const card = el('section', { class: 'card quiz' }, el('h2', { text: 'Check your understanding' }));
+  const solved = new Set();
+  l.quiz.forEach(([q, opts, ans, why], qi) => {
+    const fb = el('p', { class: 'fb', 'aria-live': 'polite' });
+    const box = el('div', { class: 'opts' });
+    opts.forEach((t, i) => box.append(el('button', {
+      type: 'button', text: t,
+      onclick: e => {
+        [...box.children].forEach(b => b.classList.remove('right', 'wrong'));
+        const ok = i === ans; e.currentTarget.classList.add(ok ? 'right' : 'wrong');
+        fb.textContent = ok ? 'Correct! ' + why : 'Not quite. Think about it and try another answer.';
+        if (ok) solved.add(qi); else solved.delete(qi);
+        if (solved.size === l.quiz.length) onAll();
+      }
+    })));
+    card.append(el('div', { class: 'q' }, el('p', { text: `${qi + 1}. ${q}` }), box, fb));
+  });
+  return card;
+}
+function markDone(id, val) {
+  if (val) Store.data.done[id] = 1; else delete Store.data.done[id];
+  Store.save(); updateProgress();
+  const b = $('#doneBtn'); if (b && b.dataset.id === id) { b.textContent = val ? 'Completed - click to undo' : 'Mark lesson complete'; b.className = val ? 'on' : 'primary'; }
+}
+function renderLesson(view, l) {
+  const cat = CATS[l.cat];
+  view.append(el('header', { class: 'hero' }, el('span', { class: 'chip', html: `<i style="background:var(${cat[1]})"></i>${cat[0]} · Lesson ${lessonNo(l)}` }), el('h1', { html: `<span class="grad">${esc(l.title)}</span>` }), el('p', { class: 'lede', text: l.sub })));
+  view.append(el('div', { class: 'cols' },
+    el('section', { class: 'card' }, el('h2', { text: 'The big idea' }), el('div', { html: l.idea })),
+    el('section', { class: 'card analogy' }, el('h2', { text: 'Real-life analogy' }), el('div', { html: l.analogy }))));
+  view.append(el('div', { class: 'cols' },
+    el('section', { class: 'card' }, el('h2', { text: 'How it works' }), el('ol', { class: 'steps' }, l.steps.map(s => el('li', { html: s })))),
+    el('section', { class: 'card' }, el('h2', { text: 'Remember' }), el('div', { class: 'formula', text: l.remember[0] }), el('div', { html: l.remember[1] }))));
+  view.append(el('h2', { style: 'margin:4px 2px 10px', text: 'Try it live' }));
+  l.cells.forEach(c => view.append(Cell({ ...c }).root));
+  if (l.reading) view.append(el('section', { class: 'card', style: 'margin-bottom:18px' }, el('h2', { text: 'Reading the output' }), el('div', { html: l.reading })));
+  const ch = l.challenge;
+  const finish = () => { if ((!ch || Store.data.chal[l.id]) && !Store.data.done[l.id]) markDone(l.id, true); };
+  if (ch) {
+    const cell = Cell({ mode: 'challenge', code: ch.starter, check: ch.check, hint: ch.hint, solution: ch.solution, stdin: ch.stdin, label: 'Challenge code editor', onPass: () => { Store.data.chal[l.id] = 1; Store.save(); finish(); } });
+    view.append(el('section', { class: 'challenge' }, el('div', { class: 'chead' }, el('span', { class: 'chip', html: '<i style="background:var(--warn)"></i>Your turn' }), el('h2', { text: 'Challenge' }), el('div', { html: ch.prompt })), cell.root));
+  }
+  view.append(el('div', { class: 'cols' },
+    el('section', { class: 'card when' }, el('h3', { text: 'Where you will use it' }), el('p', { html: l.use })),
+    el('section', { class: 'card pros' }, el('h3', { text: 'Good habits' }), el('ul', { class: 'list' }, l.good.map(t => el('li', { html: t })))),
+    el('section', { class: 'card cons' }, el('h3', { text: 'Watch out' }), el('ul', { class: 'list' }, l.watch.map(t => el('li', { html: t }))))));
+  view.append(renderQuiz(l, finish));
+  const list = teachable(), i = list.indexOf(l), done = !!Store.data.done[l.id];
+  view.append(el('div', { class: 'pager' },
+    i > 0 ? el('a', { class: 'btn', href: '#/' + list[i - 1].id, text: '← ' + list[i - 1].title }) : el('span'),
+    el('button', { id: 'doneBtn', 'data-id': l.id, type: 'button', class: done ? 'on' : 'primary', text: done ? 'Completed - click to undo' : 'Mark lesson complete', onclick: () => markDone(l.id, !Store.data.done[l.id]) }),
+    i < list.length - 1 ? el('a', { class: 'btn primary', href: '#/' + list[i + 1].id, text: list[i + 1].title + ' →' }) : el('a', { class: 'btn primary', href: '#/home', text: 'Back to home' })));
+}
+
+/* ================= tool pages ================= */
+const hero = (view, chip, title, text) => view.append(el('header', { class: 'hero' }, el('span', { class: 'chip', text: chip }), el('h1', { html: `<span class="grad">${esc(title)}</span>` }), text ? el('p', { class: 'lede', text }) : null));
+
+const PAGES = {
+  home(view) {
+    const list = teachable(), n = list.filter(l => Store.data.done[l.id]).length;
+    view.append(el('header', { class: 'big' }, el('span', { class: 'chip', text: 'Free · runs real Python in your browser' }),
+      el('h1', { html: 'Learn Python by <span class="grad">running real code</span>' }),
+      el('p', { class: 'lede', text: `${list.length} short lessons from your first print() to small AI programs. Every example is editable and runs instantly. No installs, no sign-up.` }),
+      el('div', { class: 'tools-row' }, el('a', { class: 'btn primary', href: '#/' + (list.find(l => !Store.data.done[l.id]) || list[0]).id, text: n ? 'Continue learning →' : 'Start lesson 1 →' }), el('a', { class: 'btn', href: '#/sandbox', text: 'Open the free sandbox' }), el('a', { class: 'btn', href: '#/errors', text: 'Errors decoded' }))));
+    view.append(el('div', { class: 'cols' },
+      el('section', { class: 'card' }, el('h3', { text: '▶ Run real Python' }), el('p', { text: 'The real Python language runs inside your browser tab, on your device. Nothing you type is sent anywhere.' })),
+      el('section', { class: 'card' }, el('h3', { text: '👣 Step through your code' }), el('p', { text: 'Run a program one line at a time and watch every variable change, just like a debugger.' })),
+      el('section', { class: 'card' }, el('h3', { text: '🎨 Draw and chart' }), el('p', { text: 'Use turtle to draw shapes and a tiny chart module to plot data, all on the page.' })),
+      el('section', { class: 'card' }, el('h3', { text: '✅ Challenges that check themselves' }), el('p', { text: 'Every lesson ends with a challenge. Your code is tested and you get a hint if it is not right yet.' }))));
+    for (const key of Object.keys(CATS).filter(k => k !== 'tools')) {
+      const items = list.filter(l => l.cat === key); if (!items.length) continue;
+      view.append(el('h2', { html: `<span class="chip" style="margin:0"><i style="background:var(${CATS[key][1]})"></i>${CATS[key][0]}</span>` }));
+      view.append(el('div', { class: 'tiles' }, items.map(l => el('a', { class: 'tile' + (Store.data.done[l.id] ? ' done' : ''), href: '#/' + l.id, style: `--tc:var(${CATS[key][1]})` }, el('b', { text: `${lessonNo(l)}. ${l.title}` }), el('small', { text: l.sub })))));
+    }
+    view.append(el('p', { class: 'hint', style: 'margin-top:14px', text: 'Built to go with the Python Simplified guide. Python runs through Pyodide (WebAssembly).' }));
+  },
+  sandbox(view) {
+    hero(view, 'Study tool', 'Sandbox', 'A blank page to try anything. Your code is saved in this browser.');
+    const saved = Store.data.scratch || 'print("Hello from the sandbox!")\n\nfor n in range(1, 6):\n    print(n, "squared is", n * n)\n';
+    const cell = Cell({ code: saved, title: 'Your scratch program', onRan: () => { Store.data.scratch = cell.ed.value; Store.save(); }, stdin: '' });
+    cell.ed.ta.addEventListener('input', () => { Store.data.scratch = cell.ed.value; Store.save(); });
+    const examples = [['Pick an example…', ''], ['Draw a spiral', 'import turtle\nturtle.speed(0)\nfor i in range(60):\n    turtle.color("blue" if i % 2 else "orange")\n    turtle.forward(i * 5)\n    turtle.left(91)\n'],
+      ['Plot squares', 'import chart\nxs = list(range(1, 11))\nchart.line(xs, [x * x for x in xs], label="x squared")\nchart.show(title="Squares", xlabel="x", ylabel="x*x")\n'],
+      ['Ask for a name', 'name = input("What is your name? ")\nprint("Nice to meet you,", name + "!")\n'],
+      ['Fibonacci numbers', 'a, b = 0, 1\nfor _ in range(10):\n    print(a)\n    a, b = b, a + b\n']];
+    const sel = el('select', { 'aria-label': 'Load an example', onchange: e => { if (e.target.value) { cell.ed.value = e.target.value; Store.data.scratch = e.target.value; Store.save(); e.target.selectedIndex = 0; } } }, examples.map(([t, v]) => el('option', { value: v, text: t })));
+    const dl = el('button', { type: 'button', text: 'Download .py', onclick: () => { const a = el('a', { href: URL.createObjectURL(new Blob([cell.ed.value], { type: 'text/x-python' })), download: 'my_program.py' }); document.body.append(a); a.click(); a.remove(); } });
+    const up = el('input', { type: 'file', accept: '.py,text/plain', style: 'display:none', onchange: async e => { const f = e.target.files[0]; if (f) { cell.ed.value = await f.text(); Store.data.scratch = cell.ed.value; Store.save(); } } });
+    view.append(el('div', { class: 'tools-row' }, el('div', { style: 'min-width:220px' }, sel), dl, el('button', { type: 'button', text: 'Open a .py file', onclick: () => up.click() }), up), cell.root,
+      el('section', { class: 'card' }, el('h3', { text: 'What is available here' }), el('ul', { class: 'list' },
+        el('li', { html: 'The whole Python standard library: <span class="mono">math, random, datetime, json, collections, re, statistics</span> and more.' }),
+        el('li', { html: '<span class="mono">turtle</span> for drawing and <span class="mono">chart</span> for bar, line, scatter and histogram charts.' }),
+        el('li', { html: '<span class="mono">input()</span> reads from the "Program input" box, one answer per line.' }),
+        el('li', { html: 'Files work, but live only in memory: they are gone when you reload the page. No internet access or extra libraries like numpy.' }))));
+  },
+  errors(view) {
+    hero(view, 'Study tool', 'Errors decoded', 'Every programmer sees these messages. Run each broken program, read the message, then fix it.');
+    ERRORS.forEach(([name, code, why, fix]) => {
+      view.append(el('div', { class: 'err-ex' }, el('h2', { text: name }), el('p', { class: 'lede', style: 'font-size:15px;margin:0 0 8px', html: why }), Cell({ code, title: 'Run it to see the error', desc: '<b>The fix:</b> ' + fix }).root));
+    });
+  },
+  cheatsheet(view) {
+    hero(view, 'Study tool', 'Cheat sheet', 'The Python you have learned, on one page. Click Run on any example.');
+    CHEAT.forEach(([t, code]) => view.append(Cell({ code, title: t }).root));
+  },
+  glossary(view) {
+    hero(view, 'Study tool', 'Glossary', 'Short, plain definitions of the words used in these lessons.');
+    view.append(el('dl', { class: 'gl' }, GLOSSARY.map(([t, d]) => el('div', {}, el('dt', { text: t }), el('dd', { text: d })))));
+  }
+};
+for (const [id, title, sub] of [['home', 'Home', ''], ['sandbox', 'Sandbox', 'A blank page to try anything'], ['errors', 'Errors decoded', 'Read the messages, fix the bugs'], ['cheatsheet', 'Cheat sheet', 'Python on one page'], ['glossary', 'Glossary', 'Plain-English definitions']])
+  Lessons.add({ id, cat: 'tools', title, sub, page: PAGES[id] });
+
+/* ================= sidebar, router, theme ================= */
+function buildNav(filter = '') {
+  const nav = $('#nav'); nav.textContent = '';
+  const q = filter.trim().toLowerCase(), cur = currentId();
+  let hits = 0;
+  for (const key of ['tools'].concat(Object.keys(CATS).filter(k => k !== 'tools'))) {
+    const items = Lessons.list.filter(l => l.cat === key && (!q || (l.title + ' ' + l.sub + ' ' + (l.tags || '') + ' ' + CATS[key][0]).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    nav.append(el('h4', { html: `<i style="background:var(${CATS[key][1]})"></i>${CATS[key][0]}` }));
+    for (const l of items) {
+      hits++;
+      const cls = (l.id === cur ? 'on ' : '') + (Store.data.done[l.id] ? 'done' : Store.data.seen[l.id] ? 'seen' : '');
+      nav.append(el('a', { href: '#/' + l.id, class: cls, 'aria-current': l.id === cur ? 'page' : null }, el('span', { text: l.cat === 'tools' ? l.title : `${lessonNo(l)}. ${l.title}` }), l.cat !== 'tools' ? el('span', { class: 'tick', 'aria-label': Store.data.done[l.id] ? 'completed' : '' }) : null));
+    }
+  }
+  if (!hits) nav.append(el('p', { class: 'hint', style: 'padding:14px', text: 'No lessons match that search.' }));
+}
+function updateProgress() {
+  const list = teachable(), n = list.filter(l => Store.data.done[l.id]).length;
+  $('#progText').textContent = `${n} of ${list.length} lessons completed`;
+  $('#progBar').style.width = (100 * n / list.length) + '%';
+  const top = $('#nav').scrollTop; buildNav($('#search').value); $('#nav').scrollTop = top;
+}
+const currentId = () => { const h = (location.hash || '').replace(/^#\/?/, ''); return Lessons.byId[h] ? h : 'home'; };
+function route() {
+  if (PyRT.job) PyRT.kill('stopped');
+  const id = currentId(), l = Lessons.byId[id], view = $('#view');
+  view.textContent = '';
+  document.body.classList.remove('menu');
+  if (l.cat !== 'tools') { Store.data.seen[id] = 1; Store.save(); }
+  try { if (l.page) l.page(view); else renderLesson(view, l); }
+  catch (err) { console.error(err); view.append(el('p', { class: 'note', text: 'This page hit an error: ' + err.message })); }
+  document.title = (id === 'home' ? '' : l.title + ' - ') + 'Python Playground';
+  updateProgress(); window.scrollTo(0, 0); view.focus({ preventScroll: true });
+}
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  $('#themeBtn').textContent = t === 'dark' ? 'Light theme' : 'Dark theme';
+  Theme.refresh();
+  document.querySelectorAll('canvas').forEach(c => c._repaint && c._repaint());
+}
+function boot() {
+  Store.load();
+  setTheme(Store.data.theme === 'light' ? 'light' : 'dark');
+  $('#themeBtn').addEventListener('click', () => { const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; Store.data.theme = t; Store.save(); setTheme(t); });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu'));
+  $('#scrim').addEventListener('click', () => document.body.classList.remove('menu'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.body.classList.remove('menu'); });
+  $('#search').addEventListener('input', e => buildNav(e.target.value));
+  $('#search').addEventListener('keydown', e => { if (e.key === 'Enter') { const a = $('#nav a'); if (a) location.hash = a.getAttribute('href'); } });
+  $('#nav').addEventListener('click', () => document.body.classList.remove('menu'));
+  window.addEventListener('hashchange', route);
+  const chip = $('#pyStatus');
+  const label = { idle: 'Python: starts when you run code', loading: 'Python: loading…', ready: 'Python: ready', running: 'Python: running…', bad: 'Python: could not start' };
+  PyRT.listeners.add(s => { chip.className = 'py-chip ' + s; chip.querySelector('span').textContent = label[s] + (s === 'ready' && PyRT.version ? ' ' + PyRT.version : ''); });
+  document.addEventListener('focusin', e => { if (e.target.matches && e.target.matches('.ta textarea') && PyRT.status === 'idle') PyRT.start().catch(() => { }); });
+  route();
+}
+document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>
